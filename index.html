@@ -231,7 +231,7 @@ function renderList(){
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
-      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c?`<button class="chk xb" data-a="close" data-i="${i}" aria-label="Sulje sarjat">✕</button>`:""}</div></div>`;
+      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c?`<button class="chk xb" data-a="close" data-i="${i}" aria-label="Sulje sarjat">✕</button>`:""}${l.s&&l.c?`<button class="chk xb" data-a="open" data-i="${i}" aria-label="Näytä sarjat">👁</button>`:""}</div></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
@@ -239,7 +239,7 @@ function renderList(){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
       return `<div class="${cls}">${head}
       <div class="meta" style="margin-top:8px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
-      <div class="acts">${useBtn}<button class="sm pri" data-a="open" data-i="${i}">Näytä sarjat</button>${clr}</div></div>`;
+      <div class="acts">${useBtn}${clr}</div></div>`;
     }
     if(l.s){
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row">
