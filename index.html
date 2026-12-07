@@ -228,7 +228,8 @@ function renderList(){
     const e=entry(P,wk.week,P.day,i,r),l=P.logs[lk(wk.week,P.day,i)]||{};
     const pl=planned(r),sc=String(r.sets||"").replace(/\s*x\s*/i," × ");
     const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
-    const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
+    const rng=r.be!=null&&r.te!=null?` · Alue <b>${fmt(r.be)}–${fmt(r.te)} kg</b>`:"";
+    const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}${rng}</div>`:`<div class="tgt">${sc}${rng}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
       <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`;
@@ -479,7 +480,7 @@ const norm=s=>String(s).trim().toLowerCase().replace(/[^a-zåäö0-9%]/g,"");
 function colIndex(head){
   const h=head.map(norm),find=(...k)=>h.findIndex(x=>k.some(y=>x==y||x.startsWith(y)));
   return {week:find("viikko","week"),day:find("päivä","paiva","day"),name:find("liike","exercise"),sets:find("sarjat","sets"),
-    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),set:h.findIndex(x=>x=="sarja"||x=="setnro"),reps:h.findIndex(x=>x=="toistot"||x=="reps"),note:find("muistiinpanot","huomio","note")};
+    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),set:h.findIndex(x=>x=="sarja"||x=="setnro"),reps:h.findIndex(x=>x=="toistot"||x=="reps"),note:find("muistiinpanot","huomio","note"),be:h.findIndex(x=>x=="berange"),te:h.findIndex(x=>x=="terange")};
 }
 function csvToProgram(rows,name){
   const c=colIndex(rows[0]);
@@ -494,7 +495,8 @@ function csvToProgram(rows,name){
     const ref=c.ref>=0?String(r[c.ref]).trim().toLowerCase():"";
     if(ref&&!(ref in orm))orm[ref]=100;
     d.rows.push({name:String(r[c.name]).trim(),sets:c.sets>=0?String(r[c.sets]).trim():"",pct:ref?pct:pct,ref:ref||null,
-      fixed:c.weight>=0?num(r[c.weight]):null,note:c.note>=0?String(r[c.note]).trim():""});
+      fixed:c.weight>=0?num(r[c.weight]):null,note:c.note>=0?String(r[c.note]).trim():"",
+      be:c.be>=0?num(r[c.be]):null,te:c.te>=0?num(r[c.te]):null});
   });
   const list=[...weeks.values()].sort((a,b)=>a.week-b.week);
   if(!list.length)throw new Error("Ohjelmasta ei löytynyt rivejä.");
@@ -530,8 +532,8 @@ function logsFromCSV(rows){
   return {n,miss};
 }
 function programRows(P){
-  const out=[["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","Muistiinpanot"]];
-  P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>out.push([w.week,d.title,r.name,r.sets,r.pct!=null?String(Math.round(r.pct*1000)/10).replace(".",","):"",r.ref||"",r.fixed!=null?fmt(r.fixed):"",r.note]))));
+  const out=[["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","BE Range","TE Range","Muistiinpanot"]];
+  P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>out.push([w.week,d.title,r.name,r.sets,r.pct!=null?String(Math.round(r.pct*1000)/10).replace(".",","):"",r.ref||"",r.fixed!=null?fmt(r.fixed):"",r.be!=null?fmt(r.be):"",r.te!=null?fmt(r.te):"",r.note]))));
   return out;
 }
 function logRows(){
