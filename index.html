@@ -178,6 +178,12 @@ function renderList(){
     const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
     const head=`<h3>${r.name}</h3><div class="meta">${r.sets||""}${pct}${r.note?" · "+r.note:""}</div>`;
     const bs="margin-top:8px;padding:6px 10px;border:1px solid #c9d1da;background:#fff;border-radius:8px;font-size:13px";
+    if(l.s&&l.c){
+      const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
+      return `<div class="card ${r.ref?"main":""}">${head}
+      <div class="meta" style="margin-top:6px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
+      <button style="${bs}" data-a="open" data-i="${i}">Näytä sarjat</button></div>`;
+    }
     if(l.s){
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row" style="margin-top:6px">
       <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(planned(r))}"></label>
@@ -185,7 +191,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="card ${r.ref?"main":""}">${head}${rows}
-      <button style="${bs}" data-a="add" data-i="${i}">+ Sarja</button> <button style="${bs}" data-a="del" data-i="${i}">− Sarja</button> <button style="${bs}" data-a="off" data-i="${i}">Yksi rivi</button>
+      <button style="${bs}" data-a="close" data-i="${i}">Sulje sarjat</button> <button style="${bs}" data-a="add" data-i="${i}">+ Sarja</button> <button style="${bs}" data-a="del" data-i="${i}">− Sarja</button> <button style="${bs}" data-a="off" data-i="${i}">Yksi rivi</button>
       <div class="meta" style="margin-top:6px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
     return `<div class="card ${r.ref?"main":""}">${head}
@@ -273,12 +279,14 @@ $("list").addEventListener("click",e=>{
   const r=wk.days[P.day].rows[i],l=P.logs[key]=P.logs[key]||{};
   if(a=="on"){l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
     if(l.w!=null||l.r!=null){l.s[0].w=l.w!=null?l.w:null;l.s[0].r=l.r!=null?l.r:null;delete l.w;delete l.r}}
+  else if(a=="close")l.c=true;
+  else if(a=="open")delete l.c;
   else if(a=="add")l.s.push({w:null,x:null,r:null});
   else if(a=="del"){if(l.s.length>1)l.s.pop()}
   else if(a=="off"){
     const f=l.s.find(s=>s.w!=null||s.r!=null);
     if(f&&!confirm("Yhdistetään yhdeksi riviksi (säilytetään ensimmäinen täytetty sarja)?"))return;
-    delete l.s;if(f){l.w=f.w;l.r=f.r}
+    delete l.s;delete l.c;if(f){l.w=f.w;l.r=f.r}
     if(l.w==null&&l.r==null)delete P.logs[key];
   }
   save();renderList();
