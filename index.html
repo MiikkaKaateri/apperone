@@ -181,13 +181,14 @@ const reps=s=>{const m=/x\s*(\d+)/i.exec(s||"");return m?+m[1]:null};
 const suggRpe=r=>{const m=/@\s*(\d+(?:[.,]\d+)?)/.exec((r.sets||"")+" "+(r.note||""));return m?num(m[1]):null};
 const shortDay=t=>String(t).split(/[–-]/)[0].trim().toLowerCase();
 const planned=r=>{const P=cur();
-  if(r.pk>0&&r._c&&r.pw>0){const wo=P.weeks.find(x=>x.week==r._c.week-r.pw),dy=wo&&wo.days[r._c.d],rw=dy&&dy.rows[r.po];if(!rw)return null;const b=entry(P,wo.week,r._c.d,r.po,rw).weight;return b>0?m25(b*r.pk):null}
+  if(r.pk>0&&r._c&&r.pw){const wo=P.weeks.find(x=>x.week==r._c.week-r.pw),dy=wo&&wo.days[r._c.d],rw=dy&&dy.rows[r.po];if(!rw)return null;const b=entry(P,wo.week,r._c.d,r.po,rw).weight;return b>0?m25(b*r.pk):null}
   const pi=r._c?r._c.i-(r.po>0?r.po:1):-1;if(r.pk>0&&pi>=0){const b=entry(P,r._c.week,r._c.d,pi,r._c.rows[pi]).weight;return b>0?m25(b*r.pk):null}
   return r.ref&&r.pct!=null&&P.orm[r.ref]?Math.round(P.orm[r.ref]*r.pct/2.5)*2.5:(r.fixed!=null?r.fixed:null)};
 const m25=v=>Math.round(v/2.5+1e-9)*2.5;
 function rangeOf(r){
   const P=cur(),o=r.rr&&P.orm[r.rr];
   if(o&&r.bk>0&&r.tk>0){const f=k=>{let v=m25(o*k);for(let i=0;i<(r.bn||0);i++)v=m25(v*0.965);return v};return [f(r.bk),f(r.tk)]}
+  if(r.af>0&&r._c){const wo=P.weeks.find(x=>x.week==r._c.week+r.aw),dy=wo&&wo.days[r._c.d],tr=dy&&dy.rows[r.ar],t=tr&&tr!==r?rangeOf(tr):null;if(t)return [m25(t[0]*r.af),m25(t[1]*r.af)]}
   return r.be!=null&&r.te!=null?[r.be,r.te]:null;
 }
 function e1rm(w,rpe,rp){
@@ -494,7 +495,7 @@ const norm=s=>String(s).trim().toLowerCase().replace(/[^a-zåäö0-9%]/g,"");
 function colIndex(head){
   const h=head.map(norm),find=(...k)=>h.findIndex(x=>k.some(y=>x==y||x.startsWith(y)));
   return {week:find("viikko","week"),day:find("päivä","paiva","day"),name:find("liike","exercise"),sets:find("sarjat","sets"),
-    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),set:h.findIndex(x=>x=="sarja"||x=="setnro"),reps:h.findIndex(x=>x=="toistot"||x=="reps"),note:find("muistiinpanot","huomio","note"),rr:h.findIndex(x=>x=="alueviite"),bk:h.findIndex(x=>x=="bekerroin"),tk:h.findIndex(x=>x=="tekerroin"),bn:h.findIndex(x=>x=="alueaskeleet"),pk:h.findIndex(x=>x=="edellinenkerroin"),po:h.findIndex(x=>x=="edellinenrivi"),pw:h.findIndex(x=>x=="edellinenviikko"),be:h.findIndex(x=>x=="berange"),te:h.findIndex(x=>x=="terange")};
+    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),set:h.findIndex(x=>x=="sarja"||x=="setnro"),reps:h.findIndex(x=>x=="toistot"||x=="reps"),note:find("muistiinpanot","huomio","note"),rr:h.findIndex(x=>x=="alueviite"),bk:h.findIndex(x=>x=="bekerroin"),tk:h.findIndex(x=>x=="tekerroin"),bn:h.findIndex(x=>x=="alueaskeleet"),pk:h.findIndex(x=>x=="edellinenkerroin"),po:h.findIndex(x=>x=="edellinenrivi"),pw:h.findIndex(x=>x=="edellinenviikko"),af:h.findIndex(x=>x=="alueaskelkerroin"),aw:h.findIndex(x=>x=="alueviikkoero"),ar:h.findIndex(x=>x=="aluerivi"),be:h.findIndex(x=>x=="berange"),te:h.findIndex(x=>x=="terange")};
 }
 function csvToProgram(rows,name){
   const c=colIndex(rows[0]);
@@ -512,7 +513,7 @@ function csvToProgram(rows,name){
     d.rows.push({name:String(r[c.name]).trim(),sets:c.sets>=0?String(r[c.sets]).trim():"",pct:ref?pct:pct,ref:ref||null,
       fixed:c.weight>=0?num(r[c.weight]):null,note:c.note>=0?String(r[c.note]).trim():"",
       be:c.be>=0?num(r[c.be]):null,te:c.te>=0?num(r[c.te]):null,
-      rr:c.rr>=0&&String(r[c.rr]).trim()?String(r[c.rr]).trim().toLowerCase():null,bk:c.bk>=0?num(r[c.bk]):null,tk:c.tk>=0?num(r[c.tk]):null,bn:c.bn>=0?(num(r[c.bn])||0):0,pk:c.pk>=0?num(r[c.pk]):null,po:c.po>=0?num(r[c.po]):null,pw:c.pw>=0?num(r[c.pw]):null});
+      rr:c.rr>=0&&String(r[c.rr]).trim()?String(r[c.rr]).trim().toLowerCase():null,bk:c.bk>=0?num(r[c.bk]):null,tk:c.tk>=0?num(r[c.tk]):null,bn:c.bn>=0?(num(r[c.bn])||0):0,pk:c.pk>=0?num(r[c.pk]):null,po:c.po>=0?num(r[c.po]):null,pw:c.pw>=0?num(r[c.pw]):null,af:c.af>=0?num(r[c.af]):null,aw:c.aw>=0?(num(r[c.aw])||0):0,ar:c.ar>=0?num(r[c.ar]):null});
   });
   const list=[...weeks.values()].sort((a,b)=>a.week-b.week);
   if(!list.length)throw new Error("Ohjelmasta ei löytynyt rivejä.");
@@ -548,8 +549,8 @@ function logsFromCSV(rows){
   return {n,miss};
 }
 function programRows(P){
-  const out=[["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","BE Range","TE Range","Muistiinpanot","Alue-viite","BE kerroin","TE kerroin","Alue-askeleet","Edellinen-kerroin","Edellinen-rivi","Edellinen-viikko"]];
-  P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>out.push([w.week,d.title,r.name,r.sets,r.pct!=null?String(Math.round(r.pct*1000)/10).replace(".",","):"",r.ref||"",r.fixed!=null?fmt(r.fixed):"",r.be!=null?fmt(r.be):"",r.te!=null?fmt(r.te):"",r.note,r.rr||"",r.bk!=null?String(r.bk).replace(".",","):"",r.tk!=null?String(r.tk).replace(".",","):"",r.rr?r.bn||0:"",r.pk!=null?String(r.pk).replace(".",","):"",r.po!=null?String(r.po):"",r.pw!=null?String(r.pw):""]))));
+  const out=[["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","BE Range","TE Range","Muistiinpanot","Alue-viite","BE kerroin","TE kerroin","Alue-askeleet","Edellinen-kerroin","Edellinen-rivi","Edellinen-viikko","Alue-askelkerroin","Alue-viikko-ero","Alue-rivi"]];
+  P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>out.push([w.week,d.title,r.name,r.sets,r.pct!=null?String(Math.round(r.pct*1000)/10).replace(".",","):"",r.ref||"",r.fixed!=null?fmt(r.fixed):"",r.be!=null?fmt(r.be):"",r.te!=null?fmt(r.te):"",r.note,r.rr||"",r.bk!=null?String(r.bk).replace(".",","):"",r.tk!=null?String(r.tk).replace(".",","):"",r.rr?r.bn||0:"",r.pk!=null?String(r.pk).replace(".",","):"",r.po!=null?String(r.po):"",r.pw!=null?String(r.pw):"",r.af!=null?String(r.af).replace(".",","):"",r.af!=null?String(r.aw||0):"",r.af!=null?String(r.ar):""]))));
   return out;
 }
 function logRows(){
