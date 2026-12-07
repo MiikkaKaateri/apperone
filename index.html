@@ -43,6 +43,8 @@ select{font-size:16px}
 .done{background:var(--okbg);border-left-color:var(--ok)}
 .chk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:2px solid var(--inpb);background:none;color:var(--mut);font-size:24px;line-height:1}
 .done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.chkcol{display:flex;flex-direction:column;gap:8px;align-items:center}
+.chk.xb,.done .chk.xb{width:34px;height:34px;font-size:16px;background:none;border-color:var(--inpb);color:var(--mut)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sm{padding:10px 14px;min-height:42px;border:1px solid var(--inpb);background:var(--card);color:var(--fg);border-radius:10px;font-size:14px}
 .sm.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -227,7 +229,7 @@ function renderList(){
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
-      <button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button></div>`;
+      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c?`<button class="chk xb" data-a="close" data-i="${i}" aria-label="Sulje sarjat">✕</button>`:""}</div></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
@@ -244,7 +246,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="${cls}">${head}${rows}
-      <div class="acts">${useBtn}<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="close" data-i="${i}">Sulje sarjat</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>${clr}</div>
+      <div class="acts">${useBtn}<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>${clr}</div>
       <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
     return `<div class="${cls}">${head}
