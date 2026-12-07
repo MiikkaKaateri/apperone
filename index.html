@@ -364,6 +364,11 @@ $("list").addEventListener("click",e=>{
     }
   }
   else if(a=="done"||a=="use"){
+    if(/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name)){
+      const ok=l.s?l.s.every(s=>s.r!=null):l.r!=null;
+      if(!ok){alert("Kirjaa toteutunut RPE ennen kuin merkitset liikkeen tehdyksi.");
+        if(!Object.keys(l).length)delete P.logs[key];return}
+    }
     const pl=planned(r),sr=suggRpe(r);
     l.u={s:l.s?JSON.parse(JSON.stringify(l.s)):null,w:l.w,r:l.r,c:l.c};
     if(!l.s){
