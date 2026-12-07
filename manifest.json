@@ -1,6 +1,6 @@
 {
-  "name": "Vena voimanostoappi",
-  "short_name": "Vena",
+  "name": "Apperone",
+  "short_name": "Apperone",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

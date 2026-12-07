@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1e2a3b">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Vena</title>
+<title>Apperone</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,sans-serif;background:#f2f4f7;color:#1e2a3b;padding-bottom:72px}
@@ -42,7 +42,7 @@ h2{font-size:14px;margin:18px 4px 0;color:#5b6776;text-transform:uppercase;lette
 </style>
 </head>
 <body>
-<header><h1 id="title">Vena</h1><small id="sub"></small></header>
+<header><h1 id="title">Apperone</h1><small id="sub"></small></header>
 
 <section id="v-prog">
   <div class="chips" id="weeks"></div>
@@ -382,7 +382,7 @@ $("b-tpl").onclick=()=>download(file("ohjelmapohja.csv",toCSV([
 $("b-json").onclick=()=>download(file("vena-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json"));
 $("b-share").onclick=async()=>{
   const f=file("vena-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json");
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Vena varmuuskopio"})}catch(e){}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Apperone varmuuskopio"})}catch(e){}}
   else{download(f);alert("Jakoa ei tueta tällä selaimella. Tiedosto ladattiin – siirrä se Driveen.")}
 };
 $("b-reset").onclick=()=>{if(confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};
