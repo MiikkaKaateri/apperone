@@ -44,6 +44,8 @@ select{font-size:16px}
 .chk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:2px solid var(--inpb);background:none;color:var(--mut);font-size:24px;line-height:1}
 .done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
 .chkcol{display:flex;flex-direction:column;gap:8px;align-items:center}
+input.need{outline:3px solid #e5484d;animation:nd .4s 3}
+@keyframes nd{50%{outline-color:transparent}}
 .chk.xb,.done .chk.xb{width:34px;height:34px;font-size:16px;background:none;border-color:var(--inpb);color:var(--mut)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sm{padding:10px 14px;min-height:42px;border:1px solid var(--inpb);background:var(--card);color:var(--fg);border-radius:10px;font-size:14px}
@@ -366,8 +368,13 @@ $("list").addEventListener("click",e=>{
   else if(a=="done"||a=="use"){
     if(/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name)){
       const ok=l.s?l.s.every(s=>s.r!=null):l.r!=null;
-      if(!ok){alert("Kirjaa toteutunut RPE ennen kuin merkitset liikkeen tehdyksi.");
-        if(!Object.keys(l).length)delete P.logs[key];return}
+      if(!ok){
+        if(l.s&&l.c){delete l.c;save()}
+        if(!Object.keys(l).length)delete P.logs[key];
+        renderList();
+        const t=[...document.querySelectorAll(`input[data-i="${i}"][data-k="r"],input[data-i="${i}"][data-k="sr"]`)].find(x=>!x.value);
+        if(t){t.scrollIntoView({block:"center",behavior:"smooth"});t.focus({preventScroll:true});t.classList.add("need");setTimeout(()=>t.classList.remove("need"),1500)}
+        return}
     }
     const pl=planned(r),sr=suggRpe(r);
     l.u={s:l.s?JSON.parse(JSON.stringify(l.s)):null,w:l.w,r:l.r,c:l.c};
