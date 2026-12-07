@@ -245,11 +245,11 @@ function renderList(){
       const fu=l.s.findIndex(s=>s.r==null||s.w==null),vis=!l.p?l.s.length:fu<0?l.s.length:fu+1;
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row${j>=vis?" hide":""}" id="sr-${i}-${j}">
       <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" enterkeyhint="next" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
-      <label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>
+      ${l.p?"":`<label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>`}
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="${cls}">${head}${rows}
-      <div class="acts">${useBtn}<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>${clr}</div>
+      <div class="acts">${useBtn}${l.p?"":`<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>`}${clr}</div>
       <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
     return `<div class="${cls}">${head}
