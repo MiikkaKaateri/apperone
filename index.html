@@ -8,8 +8,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Apperone</title>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--fg:#1e2a3b;--mut:#5b6776;--line:#dde2e8;--chip:#e8ecf1;--inp:#fff;--inpb:#c5ccd5;--hd:#1e2a3b;--acc:#c0392b;--ok:#2e9e5b;--okbg:#eaf7ef}
-@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#1a222d;--fg:#e8edf3;--mut:#93a1b3;--line:#2a3441;--chip:#2a3441;--inp:#111820;--inpb:#3a4757;--hd:#141b25;--acc:#e5574a;--ok:#46c47a;--okbg:#14291e}}
+:root{--bg:#1c2430;--card:#2a3544;--fg:#eef1f5;--mut:#9aa8ba;--line:#3b4859;--chip:#38465a;--inp:#fff;--inpb:#4c5c72;--hd:#0a0b0d;--acc:#e53935;--ok:#4caf7a;--okbg:#25382f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:84px}
 #top{position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #0003}
@@ -20,7 +19,7 @@ header{padding:8px 14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--card);scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:10px 16px;border-radius:20px;background:var(--chip);border:0;font-size:15px;color:var(--fg);min-height:42px}
-.chip.on{background:var(--fg);color:var(--bg);font-weight:600}
+.chip.on{background:#fff;color:#0a0b0d;font-weight:700;box-shadow:inset 0 -3px 0 var(--acc)}
 #prog{height:5px;background:var(--chip)}
 #progbar{height:100%;width:0;background:var(--ok);transition:width .25s}
 #proglbl{font-size:12px;color:var(--mut);background:var(--card);padding:0 14px 6px;border-bottom:1px solid var(--line)}
@@ -34,8 +33,8 @@ header{padding:8px 14px}
 .prev{font-size:13px;color:var(--mut);margin-top:6px;padding:4px 8px;background:var(--chip);border-radius:8px;display:inline-block}
 .row{display:flex;gap:10px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
 .row label{flex:1;min-width:64px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
-input,select{width:100%;padding:12px 10px;font-size:20px;border:1px solid var(--inpb);border-radius:10px;background:var(--inp);color:var(--fg)}
-input::placeholder{color:var(--mut);opacity:.6}
+input,select{width:100%;padding:12px 10px;font-size:20px;border:1px solid var(--inpb);border-radius:10px;background:var(--inp);color:#0a0b0d}
+input::placeholder{color:#7b8696;opacity:.8}
 select{font-size:16px}
 .e1{flex:0 0 64px;font-size:12px;color:var(--mut)}
 .e1 b{display:block;font-size:22px;color:var(--fg);padding:8px 0}
@@ -44,17 +43,17 @@ select{font-size:16px}
 .chk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:2px solid var(--inpb);background:none;color:var(--mut);font-size:24px;line-height:1}
 .done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
 .chkcol{display:flex;flex-direction:column;gap:8px;align-items:center}
-input.need{outline:3px solid #e5484d;animation:nd .4s 3}
+input.need{outline:3px solid #ff8a80;animation:nd .4s 3}
 .chk.xb.on{background:var(--inpb);color:var(--fg,inherit)}
 @keyframes nd{50%{outline-color:transparent}}
 .chk.xb,.done .chk.xb{width:34px;height:34px;font-size:16px;background:none;border-color:var(--inpb);color:var(--mut)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sm{padding:10px 14px;min-height:42px;border:1px solid var(--inpb);background:var(--card);color:var(--fg);border-radius:10px;font-size:14px}
-.sm.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.sm.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a0b0d;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:16px 0;border:0;background:none;font-size:15px;color:var(--mut)}
-nav button.on{color:var(--fg);font-weight:700;border-top:3px solid var(--acc);margin-top:-1px}
-.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:10px;background:var(--fg);color:var(--bg);font-size:16px}
+nav button.on{color:#fff;font-weight:700;border-top:3px solid var(--acc);margin-top:-1px}
+.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:16px}
 .btn.alt{background:var(--chip);color:var(--fg)}
 .hide{display:none}
 canvas{width:100%;height:340px;background:var(--card);border-radius:14px}
@@ -201,8 +200,8 @@ function entry(P,week,d,i,r){
 function renderChips(){
   const P=cur(),wk=wkOf();
   $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Viikko ${w.week}</button>`).join("");
-  $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim()}</button>`).join("");
-  $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim();
+  $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}</button>`).join("");
+  $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim().replace(/^Day\b/,"Päivä");
   $("sub").textContent="";
   document.querySelectorAll(".chip.on").forEach(c=>c.scrollIntoView({block:"nearest",inline:"center"}));
 }
