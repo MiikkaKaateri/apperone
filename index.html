@@ -229,7 +229,7 @@ function renderList(){
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
       <button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
-    const useBtn=!l.d?`<button class="sm pri" data-a="use" data-i="${i}">✓ Tehty ehdotuksella</button>`:"";
+    const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
     if(l.s&&l.c){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
@@ -354,11 +354,8 @@ $("list").addEventListener("click",e=>{
     delete P.logs[key];save();renderList();return;
   }
   const r=wk.days[P.day].rows[i],l=P.logs[key]=P.logs[key]||{};
-  if(a=="done"){
-    l.d=!l.d;
-    if(l.d&&!l.s&&l.w==null&&planned(r)!=null)l.w=planned(r);
-  }
-  else if(a=="use"){
+  if(a=="done"&&l.d){l.d=false}
+  else if(a=="done"||a=="use"){
     const pl=planned(r),sr=suggRpe(r);
     if(!l.s){
       l.s=Array.from({length:setCount(r)},()=>({w:l.w!=null?l.w:null,x:null,r:l.r!=null?l.r:null}));
