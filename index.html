@@ -231,26 +231,26 @@ function renderList(){
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
-      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`;
+      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button></div></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
-    if(l.s&&l.c){
+    if(false){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
       return `<div class="${cls}">${head}
       <div class="meta" style="margin-top:8px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
       <div class="acts">${useBtn}${clr}</div></div>`;
     }
     if(l.s){
-      const fu=l.s.findIndex(s=>s.r==null||s.w==null),vis=!l.p?l.s.length:fu<0?l.s.length:fu+1;
+      const fu=l.s.findIndex(s=>s.r==null||s.w==null),vis=fu<0?l.s.length:fu+1;
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row${j>=vis?" hide":""}" id="sr-${i}-${j}">
       <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" enterkeyhint="next" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
-      ${l.p?"":`<label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>`}
+      
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="${cls}">${head}${rows}
-      <div class="acts">${useBtn}${l.p?"":`<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>`}${clr}</div>
-      <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
+      <div class="acts">${useBtn}${clr}</div>
+      <div class="meta" style="margin-top:8px">Sarjoja kirjattu <span id="sc-${i}">${l.s.filter(s=>s.w!=null&&s.r!=null).length}</span>/${l.s.length} · Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
     return `<div class="${cls}">${head}
     <div class="row">
@@ -258,7 +258,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="r" data-i="${i}" value="${fmt(l.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>
     </div>
-    <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
+    <div class="acts">${useBtn}${clr}</div>${setCount(r)>1?`<div class="meta" style="margin-top:8px">Sarjoja kirjattu <span id="sc-${i}">${l.w!=null&&l.r!=null?1:0}</span>/${setCount(r)} · Paras E1RM: <b id="em-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>`:""}</div>`;}).join("");
   updProgress();
 }
 function trackedNames(P){
@@ -355,6 +355,8 @@ $("list").addEventListener("input",e=>{
   save();
   const e1=entry(P,wk.week,P.day,i,r);
   $("e-"+i).textContent=e1.e!=null?fmt(e1.e):"–";
+  const emEl=$("em-"+i);if(emEl)emEl.textContent=e1.e!=null?fmt(e1.e):"–";
+  const scEl=$("sc-"+i);if(scEl)scEl.textContent=l.s?l.s.filter(s=>s.w!=null&&s.r!=null).length:(l.w!=null&&l.r!=null?1:0);
   if((k=="r"||k=="w")&&setCount(r)>1&&!l.s){
     clearTimeout(advT);
     if(l.w!=null&&l.r!=null){
@@ -416,7 +418,7 @@ $("list").addEventListener("click",e=>{
     if(/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name)){
       const ok=l.s?l.s.every(s=>s.r!=null&&s.w!=null):(l.r!=null&&l.w!=null);
       if(!ok){
-        if(l.s&&l.c){delete l.c;save()}
+        if(false){delete l.c;save()}
         if(!Object.keys(l).length)delete P.logs[key];
         renderList();
         const t=[...document.querySelectorAll(`input[data-i="${i}"]`)].find(x=>!x.value&&/^(w|r|sw|sr)$/.test(x.dataset.k));
@@ -427,7 +429,7 @@ $("list").addEventListener("click",e=>{
     l.u={s:l.s?JSON.parse(JSON.stringify(l.s)):null,w:l.w,r:l.r,c:l.c};
     if(!l.s){
       l.s=Array.from({length:setCount(r)},()=>({w:l.w!=null?l.w:null,x:null,r:l.r!=null?l.r:null}));
-      delete l.w;delete l.r;l.c=true;
+      delete l.w;delete l.r;l.p=true;
     }
     l.s.forEach(s=>{if(s.w==null)s.w=pl;if(s.x==null)s.x=reps(r.sets);if(s.r==null)s.r=sr});
     l.d=true;delete l.p;
