@@ -349,6 +349,11 @@ $("list").addEventListener("input",e=>{
   save();
   const e1=entry(P,wk.week,P.day,i,r);
   $("e-"+i).textContent=e1.e!=null?fmt(e1.e):"–";
+  if(t.dataset.k=="r"&&setCount(r)>1&&!l.s){
+    clearTimeout(advT);
+    const done=/^(10|[4-9][.,]5)$/.test(t.value.trim());
+    if(done||/^\d$/.test(t.value.trim()))advT=setTimeout(()=>splitNext(i),done?0:1200);
+  }
   if(t.dataset.k=="sr"){
     clearTimeout(advT);
     const done=/^(10|[4-9][.,]5)$/.test(t.value.trim());
@@ -356,6 +361,15 @@ $("list").addEventListener("input",e=>{
   }
 });
 let advT;
+function splitNext(i){
+  const P=cur(),wk=wkOf(),r=wk.days[P.day].rows[i],key=lk(wk.week,P.day,i),l=P.logs[key];
+  if(!l||l.s||l.r==null)return;
+  l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
+  l.s[0]={w:l.w!=null?l.w:null,x:null,r:l.r};delete l.w;delete l.r;delete l.c;
+  save();renderList();
+  const n=document.querySelector(`input[data-i="${i}"][data-k="sw"][data-j="1"]`);
+  if(n){n.focus();n.scrollIntoView({block:"center",behavior:"smooth"})}
+}
 function advance(t){
  const all=[...document.querySelectorAll("#list input[data-k^=s]")],n=all[all.indexOf(t)+1];
  if(n&&document.activeElement===t){n.focus();n.select&&n.select()}
