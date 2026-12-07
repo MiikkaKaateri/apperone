@@ -19,7 +19,7 @@ header{padding:8px 14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--card);scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:10px 16px;border-radius:20px;background:var(--chip);border:0;font-size:15px;color:var(--fg);min-height:42px}
-.chip.on{background:#fff;color:#0a0b0d;font-weight:700;box-shadow:inset 0 -3px 0 var(--acc)}
+.chip.on{background:#fff;color:#0a0b0d;font-weight:700;}
 #prog{height:5px;background:var(--chip)}
 #progbar{height:100%;width:0;background:var(--ok);transition:width .25s}
 #proglbl{font-size:12px;color:var(--mut);background:var(--card);padding:0 14px 6px;border-bottom:1px solid var(--line)}
@@ -49,11 +49,11 @@ input.need{outline:3px solid #ff8a80;animation:nd .4s 3}
 .chk.xb,.done .chk.xb{width:34px;height:34px;font-size:16px;background:none;border-color:var(--inpb);color:var(--mut)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sm{padding:10px 14px;min-height:42px;border:1px solid var(--inpb);background:var(--card);color:var(--fg);border-radius:10px;font-size:14px}
-.sm.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sm.pri{background:#fff;color:#0a0b0d;border-color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a0b0d;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:16px 0;border:0;background:none;font-size:15px;color:var(--mut)}
-nav button.on{color:#fff;font-weight:700;border-top:3px solid var(--acc);margin-top:-1px}
-.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:16px}
+nav button.on{color:#fff;font-weight:700;border-top:3px solid #fff;margin-top:-1px}
+.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:10px;background:#3d7be0;color:#fff;font-size:16px}
 .btn.alt{background:var(--chip);color:var(--fg)}
 .hide{display:none}
 canvas{width:100%;height:340px;background:var(--card);border-radius:14px}
