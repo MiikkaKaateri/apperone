@@ -227,12 +227,13 @@ function renderList(){
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
       <button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button></div>`;
+    const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
     if(l.s&&l.c){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
       return `<div class="${cls}">${head}
       <div class="meta" style="margin-top:8px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
-      <div class="acts"><button class="sm pri" data-a="open" data-i="${i}">Näytä sarjat</button></div></div>`;
+      <div class="acts"><button class="sm pri" data-a="open" data-i="${i}">Näytä sarjat</button>${clr}</div></div>`;
     }
     if(l.s){
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row">
@@ -241,7 +242,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="${cls}">${head}${rows}
-      <div class="acts"><button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="close" data-i="${i}">Sulje sarjat</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button></div>
+      <div class="acts"><button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="close" data-i="${i}">Sulje sarjat</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>${clr}</div>
       <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
     return `<div class="${cls}">${head}
@@ -250,7 +251,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="r" data-i="${i}" value="${fmt(l.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>
     </div>
-    <div class="acts">${pl!=null&&l.w==null?`<button class="sm pri" data-a="use" data-i="${i}">✓ Tehty ehdotuksella</button>`:""}<button class="sm" data-a="on" data-i="${i}">Erittele sarjat</button></div></div>`;}).join("");
+    <div class="acts">${pl!=null&&l.w==null?`<button class="sm pri" data-a="use" data-i="${i}">✓ Tehty ehdotuksella</button>`:""}<button class="sm" data-a="on" data-i="${i}">Erittele sarjat</button>${clr}</div></div>`;}).join("");
   updProgress();
 }
 function trackedNames(P){
@@ -346,6 +347,10 @@ $("list").addEventListener("input",e=>{
 $("list").addEventListener("click",e=>{
   const a=e.target.dataset.a;if(!a)return;
   const P=cur(),wk=wkOf(),i=+e.target.dataset.i,key=lk(wk.week,P.day,i);
+  if(a=="clear"){
+    if(!confirm("Tyhjennetäänkö tämän liikkeen kirjaus (paino, RPE, sarjat ja tehty-merkintä)?"))return;
+    delete P.logs[key];save();renderList();return;
+  }
   const r=wk.days[P.day].rows[i],l=P.logs[key]=P.logs[key]||{};
   if(a=="done"){
     l.d=!l.d;
