@@ -382,7 +382,6 @@ $("list").addEventListener("click",e=>{
     if(f&&!confirm("Yhdistetään yhdeksi riviksi (säilytetään ensimmäinen täytetty sarja)?"))return;
     delete l.s;delete l.c;if(f){l.w=f.w;l.r=f.r}
   }
-  if(a=="done"&&l.s)l.c=true;
   if(!l.d&&!l.s&&l.w==null&&l.r==null)delete P.logs[key];
   save();renderList();
 });
