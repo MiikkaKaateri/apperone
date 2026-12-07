@@ -367,12 +367,12 @@ $("list").addEventListener("click",e=>{
   }
   else if(a=="done"||a=="use"){
     if(/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name)){
-      const ok=l.s?l.s.every(s=>s.r!=null):l.r!=null;
+      const ok=l.s?l.s.every(s=>s.r!=null&&s.w!=null):(l.r!=null&&l.w!=null);
       if(!ok){
         if(l.s&&l.c){delete l.c;save()}
         if(!Object.keys(l).length)delete P.logs[key];
         renderList();
-        const t=[...document.querySelectorAll(`input[data-i="${i}"][data-k="r"],input[data-i="${i}"][data-k="sr"]`)].find(x=>!x.value);
+        const t=[...document.querySelectorAll(`input[data-i="${i}"]`)].find(x=>!x.value&&/^(w|r|sw|sr)$/.test(x.dataset.k));
         if(t){t.scrollIntoView({block:"center",behavior:"smooth"});t.focus({preventScroll:true});t.classList.add("need");setTimeout(()=>t.classList.remove("need"),1500)}
         return}
     }
