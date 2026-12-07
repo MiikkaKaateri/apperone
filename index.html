@@ -360,8 +360,11 @@ $("list").addEventListener("click",e=>{
   }
   else if(a=="use"){
     const pl=planned(r),sr=suggRpe(r);
-    if(l.s)l.s.forEach(s=>{if(s.w==null)s.w=pl;if(s.x==null)s.x=reps(r.sets);if(s.r==null)s.r=sr});
-    else{if(l.w==null)l.w=pl;if(l.r==null)l.r=sr}
+    if(!l.s){
+      l.s=Array.from({length:setCount(r)},()=>({w:l.w!=null?l.w:null,x:null,r:l.r!=null?l.r:null}));
+      delete l.w;delete l.r;l.c=true;
+    }
+    l.s.forEach(s=>{if(s.w==null)s.w=pl;if(s.x==null)s.x=reps(r.sets);if(s.r==null)s.r=sr});
     l.d=true;
   }
   else if(a=="on"){l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
