@@ -242,7 +242,8 @@ function renderList(){
       <div class="acts">${useBtn}${clr}</div></div>`;
     }
     if(l.s){
-      const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row">
+      const fu=l.s.findIndex(s=>s.r==null),vis=fu<0?l.s.length:fu+1;
+      const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row${j>=vis?" hide":""}" id="sr-${i}-${j}">
       <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" enterkeyhint="next" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
       <label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
@@ -355,6 +356,8 @@ $("list").addEventListener("input",e=>{
     if(done||/^\d$/.test(t.value.trim()))advT=setTimeout(()=>splitNext(i),done?0:1200);
   }
   if(t.dataset.k=="sr"){
+    const nx=document.getElementById("sr-"+i+"-"+(+t.dataset.j+1));
+    if(nx&&v!=null)nx.classList.remove("hide");
     clearTimeout(advT);
     const done=/^(10|[4-9][.,]5)$/.test(t.value.trim());
     if(done||/^\d$/.test(t.value.trim()))advT=setTimeout(()=>advance(t),done?0:1200);
@@ -371,13 +374,13 @@ function splitNext(i){
   if(n){n.focus();n.scrollIntoView({block:"center",behavior:"smooth"})}
 }
 function advance(t){
- const all=[...document.querySelectorAll("#list input[data-k^=s]")],n=all[all.indexOf(t)+1];
+ const all=[...document.querySelectorAll("#list input[data-k^=s]")].filter(x=>x.offsetParent),n=all[all.indexOf(t)+1];
  if(n&&document.activeElement===t){n.focus();n.select&&n.select()}
 }
 $("list").addEventListener("keydown",e=>{
  if(e.key!=="Enter"||!e.target.dataset.k)return;
  e.preventDefault();
- const all=[...document.querySelectorAll("#list input[data-i='"+e.target.dataset.i+"']")],n=all[all.indexOf(e.target)+1];
+ const all=[...document.querySelectorAll("#list input[data-i='"+e.target.dataset.i+"']")].filter(x=>x.offsetParent),n=all[all.indexOf(e.target)+1];
  if(n)n.focus();else e.target.blur();
 });
 $("list").addEventListener("click",e=>{
