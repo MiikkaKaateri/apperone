@@ -8,45 +8,72 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Apperone</title>
 <style>
+:root{--bg:#f2f4f7;--card:#fff;--fg:#1e2a3b;--mut:#5b6776;--line:#dde2e8;--chip:#e8ecf1;--inp:#fff;--inpb:#c5ccd5;--hd:#1e2a3b;--acc:#c0392b;--ok:#2e9e5b;--okbg:#eaf7ef}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#1a222d;--fg:#e8edf3;--mut:#93a1b3;--line:#2a3441;--chip:#2a3441;--inp:#111820;--inpb:#3a4757;--hd:#141b25;--acc:#e5574a;--ok:#46c47a;--okbg:#14291e}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,sans-serif;background:#f2f4f7;color:#1e2a3b;padding-bottom:72px}
-header{background:#1e2a3b;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:17px}
-header small{opacity:.7;font-size:12px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid #dde2e8}
-.chip{flex:0 0 auto;padding:7px 12px;border-radius:16px;background:#e8ecf1;border:0;font-size:14px;color:#1e2a3b}
-.chip.on{background:#1e2a3b;color:#fff}
-.card{background:#fff;margin:10px 0;border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px #0002}
-#list .card{margin:10px 12px}
-.card h3{margin:0 0 2px;font-size:15px}
-.meta{font-size:13px;color:#5b6776;line-height:1.4}
-.row{display:flex;gap:8px;margin-top:8px;align-items:flex-end;flex-wrap:wrap}
-.row label{flex:1;min-width:70px;font-size:11px;color:#5b6776;display:flex;flex-direction:column;gap:2px}
-input,select{width:100%;padding:9px;font-size:16px;border:1px solid #c5ccd5;border-radius:7px;background:#fff;color:#1e2a3b}
-.e1{flex:1;font-size:11px;color:#5b6776}
-.e1 b{display:block;font-size:18px;color:#1e2a3b;padding:8px 0}
-.main{border-left:4px solid #c0392b}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dde2e8;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:14px 0;border:0;background:none;font-size:14px;color:#5b6776}
-nav button.on{color:#1e2a3b;font-weight:700;border-top:3px solid #c0392b;margin-top:-1px}
-.btn{display:block;width:100%;padding:13px;margin:8px 0;border:0;border-radius:8px;background:#1e2a3b;color:#fff;font-size:15px}
-.btn.alt{background:#e8ecf1;color:#1e2a3b}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:84px}
+#top{position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #0003}
+header{background:var(--hd);color:#fff;padding:12px 14px}
+header h1{margin:0;font-size:18px}
+header small{opacity:.7;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header{padding:8px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--card);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:10px 16px;border-radius:20px;background:var(--chip);border:0;font-size:15px;color:var(--fg);min-height:42px}
+.chip.on{background:var(--fg);color:var(--bg);font-weight:600}
+#prog{height:5px;background:var(--chip)}
+#progbar{height:100%;width:0;background:var(--ok);transition:width .25s}
+#proglbl{font-size:12px;color:var(--mut);background:var(--card);padding:0 14px 6px;border-bottom:1px solid var(--line)}
+.card{background:var(--card);margin:10px 0;border-radius:14px;padding:14px;box-shadow:0 1px 3px #0002;border-left:5px solid transparent}
+#list .card{margin:12px}
+.card h3{margin:0;font-size:18px;line-height:1.25}
+.top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.tgt{font-size:15px;margin-top:4px;color:var(--fg)}
+.tgt b{font-size:17px}
+.meta{font-size:13px;color:var(--mut);line-height:1.45;margin-top:2px}
+.prev{font-size:13px;color:var(--mut);margin-top:6px;padding:4px 8px;background:var(--chip);border-radius:8px;display:inline-block}
+.row{display:flex;gap:10px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+.row label{flex:1;min-width:64px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+input,select{width:100%;padding:12px 10px;font-size:20px;border:1px solid var(--inpb);border-radius:10px;background:var(--inp);color:var(--fg)}
+input::placeholder{color:var(--mut);opacity:.6}
+select{font-size:16px}
+.e1{flex:0 0 64px;font-size:12px;color:var(--mut)}
+.e1 b{display:block;font-size:22px;color:var(--fg);padding:8px 0}
+.main{border-left-color:var(--acc)}
+.done{background:var(--okbg);border-left-color:var(--ok)}
+.chk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:2px solid var(--inpb);background:none;color:var(--mut);font-size:24px;line-height:1}
+.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sm{padding:10px 14px;min-height:42px;border:1px solid var(--inpb);background:var(--card);color:var(--fg);border-radius:10px;font-size:14px}
+.sm.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:16px 0;border:0;background:none;font-size:15px;color:var(--mut)}
+nav button.on{color:var(--fg);font-weight:700;border-top:3px solid var(--acc);margin-top:-1px}
+.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:10px;background:var(--fg);color:var(--bg);font-size:16px}
+.btn.alt{background:var(--chip);color:var(--fg)}
 .hide{display:none}
-canvas{width:100%;height:320px;background:#fff;border-radius:10px}
-.legend{display:flex;gap:14px;font-size:13px;margin:8px 4px;flex-wrap:wrap}
+canvas{width:100%;height:340px;background:var(--card);border-radius:14px}
+.legend{display:flex;gap:14px;font-size:14px;margin:8px 4px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tip{margin:6px 4px;font-size:14px;min-height:20px}
 .pad{padding:0 12px}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
-.sw input{width:auto;transform:scale(1.4)}
-h2{font-size:14px;margin:18px 4px 0;color:#5b6776;text-transform:uppercase;letter-spacing:.04em}
+.sw input{width:auto;transform:scale(1.5)}
+h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 </style>
 </head>
 <body>
+<div id="top">
 <header><h1 id="title">Apperone</h1><small id="sub"></small></header>
-
-<section id="v-prog">
+<div id="chipbar">
   <div class="chips" id="weeks"></div>
   <div class="chips" id="days"></div>
+  <div id="prog"><div id="progbar"></div></div>
+  <div id="proglbl"></div>
+</div>
+</div>
+
+<section id="v-prog">
   <div id="list"></div>
 </section>
 
@@ -54,6 +81,7 @@ h2{font-size:14px;margin:18px 4px 0;color:#5b6776;text-transform:uppercase;lette
   <h3 style="margin:14px 4px 6px">Arvioitu 1RM (E1RM) viikoittain</h3>
   <canvas id="chart"></canvas>
   <div class="legend" id="legend"></div>
+  <div id="tip">Napauta graafia nähdäksesi viikon tarkat arvot.</div>
   <div class="meta" style="margin:4px">Mukana liikkeet, joiden nimessä on "(single)". Jos niitä ei ole, mukana ovat pääliikkeet (% 1RM:stä).</div>
 </section>
 
@@ -168,38 +196,62 @@ function renderChips(){
   const P=cur(),wk=wkOf();
   $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Vko ${w.week}</button>`).join("");
   $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim()}</button>`).join("");
-  $("title").textContent="Vko "+wk.week+" · "+(wk.days[P.day]||{title:""}).title;
-  $("sub").textContent=P.name;
+  $("title").textContent="Vko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim();
+  $("sub").textContent=P.name+((wk.days[P.day]||{}).title&&String(wk.days[P.day].title).includes("–")?" · "+String(wk.days[P.day].title).split("–").slice(1).join("–").trim():"");
+  document.querySelectorAll(".chip.on").forEach(c=>c.scrollIntoView({block:"nearest",inline:"center"}));
+}
+function updProgress(){
+  const P=cur(),wk=wkOf(),day=wk.days[P.day]||wk.days[0],tot=day.rows.length;
+  const n=day.rows.filter((r,i)=>(P.logs[lk(wk.week,P.day,i)]||{}).d).length;
+  $("progbar").style.width=(tot?n/tot*100:0)+"%";
+  $("proglbl").textContent="Tehty "+n+"/"+tot+" liikettä";
+}
+function prevText(P,wk,di,i,r){
+  const idx=P.weeks.indexOf(wk);if(idx<1)return "";
+  const pw=P.weeks[idx-1],pd=pw.days[di];if(!pd)return "";
+  let pi=pd.rows[i]&&pd.rows[i].name===r.name?i:pd.rows.findIndex(x=>x.name===r.name);
+  if(pi<0)return "";
+  const l=P.logs[lk(pw.week,di,pi)];
+  if(!l||(l.w==null&&!l.s))return "";
+  const e=entry(P,pw.week,di,pi,pd.rows[pi]);
+  if(l.s&&e.e==null)return "";
+  return "Viime vko: "+fmt(e.weight)+" kg"+(e.rpe!=null?" @"+fmt(e.rpe):"");
 }
 function renderList(){
   const P=cur(),wk=wkOf(),day=wk.days[P.day]||wk.days[0];
   $("list").innerHTML=day.rows.map((r,i)=>{
     const e=entry(P,wk.week,P.day,i,r),l=P.logs[lk(wk.week,P.day,i)]||{};
+    const pl=planned(r),sc=String(r.sets||"").replace(/\s*x\s*/i," × ");
     const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
-    const head=`<h3>${r.name}</h3><div class="meta">${r.sets||""}${pct}${r.note?" · "+r.note:""}</div>`;
-    const bs="margin-top:8px;padding:6px 10px;border:1px solid #c9d1da;background:#fff;border-radius:8px;font-size:13px";
+    const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
+    const pv=prevText(P,wk,P.day,i,r);
+    const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
+      <button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button></div>`;
+    const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
     if(l.s&&l.c){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
-      return `<div class="card ${r.ref?"main":""}">${head}
-      <div class="meta" style="margin-top:6px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
-      <button style="${bs}" data-a="open" data-i="${i}">Näytä sarjat</button></div>`;
+      return `<div class="${cls}">${head}
+      <div class="meta" style="margin-top:8px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
+      <div class="acts"><button class="sm pri" data-a="open" data-i="${i}">Näytä sarjat</button></div></div>`;
     }
     if(l.s){
-      const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row" style="margin-top:6px">
-      <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(planned(r))}"></label>
+      const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row">
+      <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
       <label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
-      return `<div class="card ${r.ref?"main":""}">${head}${rows}
-      <button style="${bs}" data-a="close" data-i="${i}">Sulje sarjat</button> <button style="${bs}" data-a="add" data-i="${i}">+ Sarja</button> <button style="${bs}" data-a="del" data-i="${i}">− Sarja</button> <button style="${bs}" data-a="off" data-i="${i}">Yksi rivi</button>
-      <div class="meta" style="margin-top:6px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
+      return `<div class="${cls}">${head}${rows}
+      <div class="acts"><button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="close" data-i="${i}">Sulje sarjat</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button></div>
+      <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
-    return `<div class="card ${r.ref?"main":""}">${head}
+    return `<div class="${cls}">${head}
     <div class="row">
-      <label>Paino (kg)<input type="text" inputmode="decimal" data-k="w" data-i="${i}" value="${fmt(l.w)}" placeholder="${fmt(planned(r))}"></label>
+      <label>Paino (kg)<input type="text" inputmode="decimal" data-k="w" data-i="${i}" value="${fmt(l.w)}" placeholder="${fmt(pl)}"></label>
       <label>RPE<input type="text" inputmode="decimal" data-k="r" data-i="${i}" value="${fmt(l.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>
-    </div><button style="${bs}" data-a="on" data-i="${i}">Erittele sarjat</button></div>`;}).join("");
+    </div>
+    <div class="acts">${pl!=null&&l.w==null?`<button class="sm pri" data-a="use" data-i="${i}">✓ Tehty ehdotuksella</button>`:""}<button class="sm" data-a="on" data-i="${i}">Erittele sarjat</button></div></div>`;}).join("");
+  updProgress();
 }
 function trackedNames(P){
   const names=new Set(),mains=new Set();
@@ -209,20 +261,25 @@ function trackedNames(P){
   })));
   return [...(names.size?names:mains)];
 }
+const LIFTC=[[/squat/i,"#e5574a"],[/bench/i,"#3b82f6"],[/dead/i,"#2eb872"]];
+const colorFor=(n,k)=>{const m=LIFTC.find(x=>x[0].test(n));return m?m[1]:PAL[k%PAL.length]};
+let CH=null;
 function drawChart(){
   const P=cur(),names=trackedNames(P);
+  const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue("--mut").trim(),line=cs.getPropertyValue("--line").trim(),card=cs.getPropertyValue("--card").trim();
   const c=$("chart"),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);
-  const L=40,R=12,T=14,B=28,YMIN=S.ymin,YMAX=S.ymax,N=P.weeks.length;
+  const L=40,R=14,T=22,B=28,YMIN=S.ymin,YMAX=S.ymax,N=P.weeks.length;
   const X=i=>L+(N>1?i*(W-L-R)/(N-1):0),Y=v=>T+(YMAX-v)*(H-T-B)/(YMAX-YMIN);
-  g.font="11px system-ui";g.fillStyle="#5b6776";g.strokeStyle="#e3e7ec";g.textAlign="right";
+  g.font="11px system-ui";g.fillStyle=mut;g.strokeStyle=line;g.textAlign="right";
   const step=Math.max(5,Math.ceil((YMAX-YMIN)/6/5)*5);
   for(let v=YMIN;v<=YMAX;v+=step){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillText(v,L-6,Y(v)+4)}
   if((YMAX-YMIN)%step){g.beginPath();g.moveTo(L,Y(YMAX));g.lineTo(W-R,Y(YMAX));g.stroke();g.fillText(YMAX,L-6,Y(YMAX)+4)}
   g.textAlign="center";P.weeks.forEach((w,i)=>g.fillText(w.week,X(i),H-10));
-  $("legend").innerHTML=names.map((n,k)=>`<span><i style="background:${PAL[k%PAL.length]}"></i>${n.replace(/\s*\(.*$/,"")}</span>`).join("");
+  $("legend").innerHTML=names.map((n,k)=>`<span><i style="background:${colorFor(n,k)}"></i>${n.replace(/\s*\(.*$/,"")}</span>`).join("");
+  CH={X,N,series:[]};
   names.forEach((n,k)=>{
-    const pts=[];
+    const pts=[],col=colorFor(n,k);
     P.weeks.forEach((wk,wi)=>{
       let best=null;
       wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
@@ -230,13 +287,25 @@ function drawChart(){
         const e=entry(P,wk.week,di,ri,r).e;
         if(e!=null&&(best==null||e>best))best=e;
       }));
-      if(best!=null)pts.push([wi,Math.max(YMIN,Math.min(best,YMAX))]);
+      if(best!=null)pts.push([wi,Math.max(YMIN,Math.min(best,YMAX)),best]);
     });
-    g.strokeStyle=g.fillStyle=PAL[k%PAL.length];g.lineWidth=2.5;g.beginPath();
+    CH.series.push({n:n.replace(/\s*\(.*$/,""),col,pts});
+    g.strokeStyle=g.fillStyle=col;g.lineWidth=3;g.lineJoin="round";g.beginPath();
     pts.forEach((p,j)=>j?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
-    pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill()});
+    pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),4.5,0,7);g.fill()});
+    g.fillStyle=col;g.font="bold 10px system-ui";g.textAlign="center";
+    pts.forEach(p=>g.fillText(Math.round(p[2]),X(p[0]),Y(p[1])-9));
+    g.font="11px system-ui";
   });
 }
+$("chart").addEventListener("click",e=>{
+  if(!CH)return;
+  const rect=e.target.getBoundingClientRect(),x=e.clientX-rect.left;
+  let wi=0,bd=1e9;for(let i=0;i<CH.N;i++){const d=Math.abs(CH.X(i)-x);if(d<bd){bd=d;wi=i}}
+  const wk=cur().weeks[wi];
+  const parts=CH.series.map(s=>{const p=s.pts.find(q=>q[0]==wi);return `<span style="color:${s.col}">●</span> ${s.n}: <b>${p?fmt(p[2])+" kg":"–"}</b>`});
+  $("tip").innerHTML="Vko "+wk.week+": "+parts.join(" &nbsp; ");
+});
 function renderSettings(){
   const P=cur();
   $("progsel").innerHTML=S.programs.map(p=>`<option value="${p.id}" ${p.id==P.id?"selected":""}>${p.name}</option>`).join("");
@@ -246,6 +315,7 @@ function renderSettings(){
 function view(v){
   ["prog","chart","set"].forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+  $("chipbar").classList.toggle("hide",v!="prog");
   if(v=="chart"){$("title").textContent="Kehitys";$("sub").textContent=cur().name;drawChart()}
   else if(v=="set"){$("title").textContent="Asetukset";$("sub").textContent="";renderSettings()}
   else renderChips();
@@ -267,7 +337,7 @@ $("list").addEventListener("input",e=>{
     $("e-"+i+"-"+j).textContent=setVals(r,s).e!=null?fmt(setVals(r,s).e):"–";
   }else{
     if(k=="w")l.w=v;else l.r=v;
-    if(l.w==null&&l.r==null&&!l.s)delete P.logs[key];
+    if(l.w==null&&l.r==null&&!l.s&&!l.d)delete P.logs[key];
   }
   save();
   const e1=entry(P,wk.week,P.day,i,r);
@@ -277,7 +347,12 @@ $("list").addEventListener("click",e=>{
   const a=e.target.dataset.a;if(!a)return;
   const P=cur(),wk=wkOf(),i=+e.target.dataset.i,key=lk(wk.week,P.day,i);
   const r=wk.days[P.day].rows[i],l=P.logs[key]=P.logs[key]||{};
-  if(a=="on"){l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
+  if(a=="done"){
+    l.d=!l.d;
+    if(l.d&&!l.s&&l.w==null&&planned(r)!=null)l.w=planned(r);
+  }
+  else if(a=="use"){l.w=planned(r);l.d=true}
+  else if(a=="on"){l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
     if(l.w!=null||l.r!=null){l.s[0].w=l.w!=null?l.w:null;l.s[0].r=l.r!=null?l.r:null;delete l.w;delete l.r}}
   else if(a=="close")l.c=true;
   else if(a=="open")delete l.c;
@@ -287,8 +362,8 @@ $("list").addEventListener("click",e=>{
     const f=l.s.find(s=>s.w!=null||s.r!=null);
     if(f&&!confirm("Yhdistetään yhdeksi riviksi (säilytetään ensimmäinen täytetty sarja)?"))return;
     delete l.s;delete l.c;if(f){l.w=f.w;l.r=f.r}
-    if(l.w==null&&l.r==null)delete P.logs[key];
   }
+  if(!l.d&&!l.s&&l.w==null&&l.r==null)delete P.logs[key];
   save();renderList();
 });
 $("orm").onchange=e=>{const k=e.target.dataset.o,v=num(e.target.value);if(k&&v>0){cur().orm[k]=v;save();renderList()}};
