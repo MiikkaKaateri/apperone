@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2a3b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Vena</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;background:#f2f4f7;color:#1e2a3b;padding-bottom:72px}
+header{background:#1e2a3b;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:17px}
+header small{opacity:.7;font-size:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid #dde2e8}
+.chip{flex:0 0 auto;padding:7px 12px;border-radius:16px;background:#e8ecf1;border:0;font-size:14px;color:#1e2a3b}
+.chip.on{background:#1e2a3b;color:#fff}
+.card{background:#fff;margin:10px 0;border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px #0002}
+#list .card{margin:10px 12px}
+.card h3{margin:0 0 2px;font-size:15px}
+.meta{font-size:13px;color:#5b6776;line-height:1.4}
+.row{display:flex;gap:8px;margin-top:8px;align-items:flex-end;flex-wrap:wrap}
+.row label{flex:1;min-width:70px;font-size:11px;color:#5b6776;display:flex;flex-direction:column;gap:2px}
+input,select{width:100%;padding:9px;font-size:16px;border:1px solid #c5ccd5;border-radius:7px;background:#fff;color:#1e2a3b}
+.e1{flex:1;font-size:11px;color:#5b6776}
+.e1 b{display:block;font-size:18px;color:#1e2a3b;padding:8px 0}
+.main{border-left:4px solid #c0392b}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dde2e8;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:14px 0;border:0;background:none;font-size:14px;color:#5b6776}
+nav button.on{color:#1e2a3b;font-weight:700;border-top:3px solid #c0392b;margin-top:-1px}
+.btn{display:block;width:100%;padding:13px;margin:8px 0;border:0;border-radius:8px;background:#1e2a3b;color:#fff;font-size:15px}
+.btn.alt{background:#e8ecf1;color:#1e2a3b}
+.hide{display:none}
+canvas{width:100%;height:320px;background:#fff;border-radius:10px}
+.legend{display:flex;gap:14px;font-size:13px;margin:8px 4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pad{padding:0 12px}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.sw input{width:auto;transform:scale(1.4)}
+h2{font-size:14px;margin:18px 4px 0;color:#5b6776;text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header><h1 id="title">Vena</h1><small id="sub"></small></header>
+
+<section id="v-prog">
+  <div class="chips" id="weeks"></div>
+  <div class="chips" id="days"></div>
+  <div id="list"></div>
+</section>
+
+<section id="v-chart" class="hide pad">
+  <h3 style="margin:14px 4px 6px">Arvioitu 1RM (E1RM) viikoittain</h3>
+  <canvas id="chart"></canvas>
+  <div class="legend" id="legend"></div>
+  <div class="meta" style="margin:4px">Mukana liikkeet, joiden nimessä on "(single)". Jos niitä ei ole, mukana ovat pääliikkeet (% 1RM:stä).</div>
+</section>
+
+<section id="v-set" class="hide pad">
+  <h2>Ohjelma</h2>
+  <div class="card">
+    <select id="progsel"></select>
+    <button class="btn alt" id="b-del">Poista tämä ohjelma</button>
+  </div>
+  <div class="card">
+    <h3>1RM (kg)</h3>
+    <div class="row" id="orm"></div>
+    <div class="meta" style="margin-top:6px">Painot pyöristetään 2,5 kg:aan.</div>
+  </div>
+  <div class="card">
+    <div class="sw"><span>Piilota %-luvut</span><input type="checkbox" id="hidepct"></div>
+    <div class="row">
+      <label>Graafin alaraja (kg)<input id="ymin" type="number" inputmode="decimal"></label>
+      <label>Graafin yläraja (kg)<input id="ymax" type="number" inputmode="decimal"></label>
+    </div>
+  </div>
+
+  <h2>Tuo</h2>
+  <div class="card">
+    <button class="btn" id="b-imp">Tuo tiedosto</button>
+    <input type="file" id="f-imp" accept=".json,.csv,.txt,text/csv,application/json" class="hide">
+    <div class="meta">Tunnistaa automaattisesti:<br>
+      • <b>Ohjelma</b> (CSV tai JSON) → lisätään uutena ohjelmana<br>
+      • <b>Kirjaukset</b> (appin CSV) → tuodaan aktiiviseen ohjelmaan<br>
+      • <b>Varmuuskopio</b> (JSON) → palauttaa kaiken</div>
+    <button class="btn alt" id="b-tpl">Lataa ohjelmapohja (CSV)</button>
+  </div>
+
+  <h2>Vie</h2>
+  <div class="card">
+    <button class="btn" id="b-csv">Kirjaukset (CSV)</button>
+    <button class="btn alt" id="b-prog">Aktiivinen ohjelma (CSV)</button>
+    <button class="btn alt" id="b-json">Varmuuskopio (JSON)</button>
+    <button class="btn alt" id="b-share">Jaa / tallenna Driveen</button>
+    <div class="meta">"Jaa / tallenna Driveen" avaa puhelimen jakovalikon – valitse Drive.</div>
+  </div>
+  <div class="card"><button class="btn alt" id="b-reset" style="color:#c0392b">Tyhjennä tämän ohjelman kirjaukset</button></div>
+</section>
+
+<nav>
+  <button data-v="prog" class="on">Ohjelma</button>
+  <button data-v="chart">Kehitys</button>
+  <button data-v="set">Asetukset</button>
+</nav>
+
+<script src="data.js"></script>
+<script>
+const TBL={
+10:[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0],
+9.5:[97.8,93.9,90.7,87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7],
+9:[95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3],
+8.5:[93.9,90.7,87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7,64.0],
+8:[92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3,62.6],
+7.5:[90.7,87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7,64.0,61.3],
+7:[89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3,62.6,59.9],
+6.5:[87.8,85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7,64.0,61.3,58.6],
+6:[86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3,62.6,59.9,57.2],
+5.5:[85.0,82.4,79.9,77.4,75.1,72.3,69.4,66.7,64.0,61.3,58.6,55.8],
+5:[83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3,62.6,59.9,57.2,54.4],
+4.5:[82.4,79.9,77.4,75.1,72.3,69.4,66.7,64.0,61.3,58.6,55.8,53.0],
+4:[81.1,78.6,76.2,73.9,70.7,68.0,65.3,62.6,59.9,57.2,54.4,51.6]};
+const PAL=["#c0392b","#2c7be5","#2e9e5b","#e08a00","#8e44ad","#16a2b8","#7f8c8d"];
+const REF_LABEL={squat:"Kyykky",bench:"Penkki",dead:"Maastaveto"};
+const KEY="vena-app-v2";
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+function mkProgram(p){
+  return {id:uid(),name:p.name||"Ohjelma",orm:p.orm||{},weeks:p.weeks,logs:p.logs||{},week:p.weeks[0].week,day:0};
+}
+let S=JSON.parse(localStorage.getItem(KEY)||"null");
+if(!S){
+  S={programs:[mkProgram(window.PROGRAM)],active:null,hidePct:false,ymin:100,ymax:270};
+  S.active=S.programs[0].id;
+}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const cur=()=>S.programs.find(p=>p.id==S.active)||S.programs[0];
+const wkOf=()=>{const P=cur();return P.weeks.find(w=>w.week==P.week)||P.weeks[0]};
+
+const fmt=n=>n==null?"":String(Math.round(n*10)/10).replace(".",",");
+const num=v=>{const n=parseFloat(String(v).replace(",",".").replace("%",""));return isNaN(n)?null:n};
+const reps=s=>{const m=/x\s*(\d+)/i.exec(s||"");return m?+m[1]:null};
+const shortDay=t=>String(t).split(/[–-]/)[0].trim().toLowerCase();
+const planned=r=>{const P=cur();return r.ref&&r.pct!=null&&P.orm[r.ref]?Math.round(P.orm[r.ref]*r.pct/2.5)*2.5:(r.fixed!=null?r.fixed:null)};
+function e1rm(w,rpe,rp){
+  if(!(w>0)||rpe==null||rpe<4||rpe>10||!rp||rp<1||rp>12)return null;
+  return Math.round(w/(TBL[Math.round(rpe*2)/2][rp-1]/100)*10)/10;
+}
+const lk=(w,d,i)=>w+"-"+d+"-"+i;
+function entry(P,week,d,i,r){
+  const l=P.logs[lk(week,d,i)]||{};
+  const weight=l.w!=null?l.w:(r.ref&&r.pct!=null&&P.orm[r.ref]?Math.round(P.orm[r.ref]*r.pct/2.5)*2.5:(r.fixed!=null?r.fixed:null));
+  return {weight,rpe:l.r!=null?l.r:null,e:e1rm(weight,l.r,reps(r.sets))};
+}
+
+function renderChips(){
+  const P=cur(),wk=wkOf();
+  $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Vko ${w.week}</button>`).join("");
+  $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim()}</button>`).join("");
+  $("title").textContent="Vko "+wk.week+" · "+(wk.days[P.day]||{title:""}).title;
+  $("sub").textContent=P.name;
+}
+function renderList(){
+  const P=cur(),wk=wkOf(),day=wk.days[P.day]||wk.days[0];
+  $("list").innerHTML=day.rows.map((r,i)=>{
+    const e=entry(P,wk.week,P.day,i,r),l=P.logs[lk(wk.week,P.day,i)]||{};
+    const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
+    return `<div class="card ${r.ref?"main":""}"><h3>${r.name}</h3><div class="meta">${r.sets||""}${pct}${r.note?" · "+r.note:""}</div>
+    <div class="row">
+      <label>Paino (kg)<input type="text" inputmode="decimal" data-k="w" data-i="${i}" value="${fmt(l.w)}" placeholder="${fmt(planned(r))}"></label>
+      <label>RPE<input type="text" inputmode="decimal" data-k="r" data-i="${i}" value="${fmt(l.r)}" placeholder="–"></label>
+      <div class="e1">E1RM<b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>
+    </div></div>`;}).join("");
+}
+function trackedNames(P){
+  const names=new Set(),mains=new Set();
+  P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>{
+    if(/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name))names.add(r.name);
+    if(r.ref&&r.pct!=null)mains.add(r.name);
+  })));
+  return [...(names.size?names:mains)];
+}
+function drawChart(){
+  const P=cur(),names=trackedNames(P);
+  const c=$("chart"),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);
+  const L=40,R=12,T=14,B=28,YMIN=S.ymin,YMAX=S.ymax,N=P.weeks.length;
+  const X=i=>L+(N>1?i*(W-L-R)/(N-1):0),Y=v=>T+(YMAX-v)*(H-T-B)/(YMAX-YMIN);
+  g.font="11px system-ui";g.fillStyle="#5b6776";g.strokeStyle="#e3e7ec";g.textAlign="right";
+  const step=Math.max(5,Math.ceil((YMAX-YMIN)/6/5)*5);
+  for(let v=YMIN;v<=YMAX;v+=step){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillText(v,L-6,Y(v)+4)}
+  if((YMAX-YMIN)%step){g.beginPath();g.moveTo(L,Y(YMAX));g.lineTo(W-R,Y(YMAX));g.stroke();g.fillText(YMAX,L-6,Y(YMAX)+4)}
+  g.textAlign="center";P.weeks.forEach((w,i)=>g.fillText(w.week,X(i),H-10));
+  $("legend").innerHTML=names.map((n,k)=>`<span><i style="background:${PAL[k%PAL.length]}"></i>${n.replace(/\s*\(.*$/,"")}</span>`).join("");
+  names.forEach((n,k)=>{
+    const pts=[];
+    P.weeks.forEach((wk,wi)=>{
+      let best=null;
+      wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
+        if(r.name!==n)return;
+        const e=entry(P,wk.week,di,ri,r).e;
+        if(e!=null&&(best==null||e>best))best=e;
+      }));
+      if(best!=null)pts.push([wi,Math.max(YMIN,Math.min(best,YMAX))]);
+    });
+    g.strokeStyle=g.fillStyle=PAL[k%PAL.length];g.lineWidth=2.5;g.beginPath();
+    pts.forEach((p,j)=>j?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
+    pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill()});
+  });
+}
+function renderSettings(){
+  const P=cur();
+  $("progsel").innerHTML=S.programs.map(p=>`<option value="${p.id}" ${p.id==P.id?"selected":""}>${p.name}</option>`).join("");
+  $("orm").innerHTML=Object.keys(P.orm).map(k=>`<label>${REF_LABEL[k]||k}<input data-o="${k}" type="number" inputmode="decimal" step="2.5" value="${P.orm[k]}"></label>`).join("")||'<div class="meta">Ohjelmassa ei ole 1RM-viitteitä.</div>';
+  $("hidepct").checked=S.hidePct;$("ymin").value=S.ymin;$("ymax").value=S.ymax;
+}
+function view(v){
+  ["prog","chart","set"].forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+  if(v=="chart"){$("title").textContent="Kehitys";$("sub").textContent=cur().name;drawChart()}
+  else if(v=="set"){$("title").textContent="Asetukset";$("sub").textContent="";renderSettings()}
+  else renderChips();
+  scrollTo(0,0);
+}
+function refresh(){renderChips();renderList();renderSettings()}
+
+document.querySelector("nav").onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
+$("weeks").onclick=e=>{if(e.target.dataset.w){const P=cur();P.week=+e.target.dataset.w;P.day=0;save();renderChips();renderList()}};
+$("days").onclick=e=>{if(e.target.dataset.d!=null){cur().day=+e.target.dataset.d;save();renderChips();renderList()}};
+$("list").addEventListener("input",e=>{
+  const t=e.target;if(!t.dataset.k)return;
+  const P=cur(),wk=wkOf(),i=+t.dataset.i,key=lk(wk.week,P.day,i);
+  const l=P.logs[key]=P.logs[key]||{},v=num(t.value);
+  if(t.dataset.k=="w")l.w=v;else l.r=v;
+  if(l.w==null&&l.r==null)delete P.logs[key];
+  save();
+  const r=wk.days[P.day].rows[i],e1=entry(P,wk.week,P.day,i,r);
+  $("e-"+i).textContent=e1.e!=null?fmt(e1.e):"–";
+});
+$("orm").onchange=e=>{const k=e.target.dataset.o,v=num(e.target.value);if(k&&v>0){cur().orm[k]=v;save();renderList()}};
+$("hidepct").onchange=e=>{S.hidePct=e.target.checked;save();renderList()};
+$("ymin").onchange=e=>{const v=num(e.target.value);if(v!=null&&v<S.ymax){S.ymin=v;save()}else e.target.value=S.ymin};
+$("ymax").onchange=e=>{const v=num(e.target.value);if(v!=null&&v>S.ymin){S.ymax=v;save()}else e.target.value=S.ymax};
+$("progsel").onchange=e=>{S.active=e.target.value;save();refresh()};
+$("b-del").onclick=()=>{
+  if(S.programs.length<2)return alert("Vähintään yksi ohjelma pitää jättää.");
+  if(!confirm("Poistetaanko ohjelma \""+cur().name+"\" ja sen kirjaukset?"))return;
+  S.programs=S.programs.filter(p=>p.id!=S.active);S.active=S.programs[0].id;save();refresh();
+};
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  text=text.replace(/^\ufeff/,"");
+  const first=text.split(/\r?\n/)[0];
+  const del=[";","\t",","].map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch=='"'){if(text[i+1]=='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch=='"')q=true;
+    else if(ch==del){row.push(cell);cell=""}
+    else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&text[i+1]=="\n")i++;row.push(cell);if(row.some(x=>x.trim()!==""))rows.push(row);row=[];cell=""}
+    else cell+=ch;
+  }
+  row.push(cell);if(row.some(x=>x.trim()!==""))rows.push(row);
+  return rows;
+}
+function toCSV(rows){return "\ufeff"+rows.map(r=>r.map(c=>{c=String(c==null?"":c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")).join("\n")}
+const norm=s=>String(s).trim().toLowerCase().replace(/[^a-zåäö0-9%]/g,"");
+function colIndex(head){
+  const h=head.map(norm),find=(...k)=>h.findIndex(x=>k.some(y=>x==y||x.startsWith(y)));
+  return {week:find("viikko","week"),day:find("päivä","paiva","day"),name:find("liike","exercise"),sets:find("sarjat","sets"),
+    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),note:find("muistiinpanot","huomio","note")};
+}
+function csvToProgram(rows,name){
+  const c=colIndex(rows[0]);
+  if(c.week<0||c.day<0||c.name<0)throw new Error("Ohjelman CSV:stä puuttuu sarake (Viikko, Päivä tai Liike).");
+  const weeks=new Map(),orm={};
+  rows.slice(1).forEach(r=>{
+    const wn=parseInt(r[c.week]);if(!wn||!String(r[c.name]).trim())return;
+    if(!weeks.has(wn))weeks.set(wn,{week:wn,block:Math.ceil(wn/4),days:[]});
+    const wk=weeks.get(wn),dt=String(r[c.day]).trim();
+    let d=wk.days.find(x=>x.title==dt);if(!d){d={title:dt,rows:[]};wk.days.push(d)}
+    let pct=c.pct>=0?num(r[c.pct]):null;if(pct!=null&&pct>1.5)pct/=100;
+    const ref=c.ref>=0?String(r[c.ref]).trim().toLowerCase():"";
+    if(ref&&!(ref in orm))orm[ref]=100;
+    d.rows.push({name:String(r[c.name]).trim(),sets:c.sets>=0?String(r[c.sets]).trim():"",pct:ref?pct:pct,ref:ref||null,
+      fixed:c.weight>=0?num(r[c.weight]):null,note:c.note>=0?String(r[c.note]).trim():""});
+  });
+  const list=[...weeks.values()].sort((a,b)=>a.week-b.week);
+  if(!list.length)throw new Error("Ohjelmasta ei löytynyt rivejä.");
+  return {name,orm,weeks:list};
+}
+function logsFromCSV(rows){
+  const c=colIndex(rows[0]),P=cur();let n=0,miss=0;
+  rows.slice(1).forEach(r=>{
+    const wk=P.weeks.find(w=>w.week==parseInt(r[c.week]));if(!wk){miss++;return}
+    const di=wk.days.findIndex(d=>shortDay(d.title)==shortDay(r[c.day]));if(di<0){miss++;return}
+    const nm=String(r[c.name]).trim(),st=c.sets>=0?String(r[c.sets]).trim():null;
+    const rowsD=wk.days[di].rows;
+    let ri=-1;
+    for(let i=0;i<rowsD.length;i++){
+      if(rowsD[i].name===nm&&(st==null||rowsD[i].sets===st)&&!P.logs[lk(wk.week,di,i)]){ri=i;break}
+    }
+    if(ri<0)ri=rowsD.findIndex(x=>x.name===nm);
+    if(ri<0){miss++;return}
+    const w=c.weight>=0?num(r[c.weight]):null,rp=c.rpe>=0?num(r[c.rpe]):null;
+    if(w==null&&rp==null)return;
+    P.logs[lk(wk.week,di,ri)]={w,r:rp};n++;
+  });
+  return {n,miss};
+}
+function programRows(P){
+  const out=[["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","Muistiinpanot"]];
+  P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>out.push([w.week,d.title,r.name,r.sets,r.pct!=null?String(Math.round(r.pct*1000)/10).replace(".",","):"",r.ref||"",r.fixed!=null?fmt(r.fixed):"",r.note]))));
+  return out;
+}
+function logRows(){
+  const P=cur(),out=[["Viikko","Päivä","Liike","Sarjat","Paino (kg)","RPE","E1RM"]];
+  P.weeks.forEach(wk=>wk.days.forEach((d,di)=>d.rows.forEach((r,i)=>{
+    if(!P.logs[lk(wk.week,di,i)])return;
+    const e=entry(P,wk.week,di,i,r);
+    out.push([wk.week,d.title,r.name,r.sets,fmt(e.weight),fmt(e.rpe),fmt(e.e)]);
+  })));
+  return out;
+}
+
+/* ---------- Import / export ---------- */
+function validProgram(p){
+  if(!p||!Array.isArray(p.weeks)||!p.weeks.length)return false;
+  return p.weeks.every(w=>Array.isArray(w.days)&&w.days.every(d=>Array.isArray(d.rows)&&d.rows.every(r=>r&&r.name)));
+}
+function normProgram(p,name){
+  p.weeks.forEach((w,i)=>{w.week=w.week||i+1;w.days.forEach(d=>{d.title=d.title||"Päivä";d.rows.forEach(r=>{
+    r.sets=r.sets||"";r.pct=r.pct==null?null:+r.pct;r.ref=r.ref||null;r.fixed=r.fixed==null?null:+r.fixed;r.note=r.note||"";
+    if(r.ref&&p.orm&&!(r.ref in p.orm))p.orm[r.ref]=100;
+  })})});
+  p.orm=p.orm||{};p.name=p.name||name||"Tuotu ohjelma";return p;
+}
+function addProgram(p){const np=mkProgram(p);S.programs.push(np);S.active=np.id;save();refresh();return np}
+$("b-imp").onclick=()=>$("f-imp").click();
+$("f-imp").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const text=await f.text(),base=f.name.replace(/\.[^.]+$/,"");
+  try{
+    if(/^\s*[\[{]/.test(text)){
+      const d=JSON.parse(text);
+      if(Array.isArray(d.programs)){
+        if(!confirm("Varmuuskopio korvaa kaikki nykyiset ohjelmat ja kirjaukset. Jatketaanko?"))return;
+        if(!d.programs.every(validProgram))throw new Error("Varmuuskopion ohjelma on virheellinen.");
+        S={ymin:100,ymax:270,hidePct:false,...d};S.programs.forEach(p=>{p.logs=p.logs||{};p.week=p.week||p.weeks[0].week;p.day=p.day||0;normProgram(p)});
+        S.active=S.programs.some(p=>p.id==S.active)?S.active:S.programs[0].id;save();refresh();alert("Varmuuskopio palautettu.");
+      }else if(validProgram(d)){
+        const p=addProgram(normProgram(d,base));alert("Ohjelma \""+p.name+"\" lisätty ja valittu.");
+      }else throw new Error("JSON-tiedostoa ei tunnistettu ohjelmaksi tai varmuuskopioksi.");
+    }else{
+      const rows=parseCSV(text);if(rows.length<2)throw new Error("Tiedosto on tyhjä.");
+      const h=rows[0].map(norm);
+      if(h.includes("rpe")||h.some(x=>x.startsWith("e1rm"))){
+        const r=logsFromCSV(rows);save();refresh();
+        alert("Tuotu "+r.n+" kirjausta ohjelmaan \""+cur().name+"\"."+(r.miss?"\nEi löytynyt vastinetta "+r.miss+" riville.":""));
+      }else{
+        const p=addProgram(csvToProgram(rows,base));
+        const unk=Object.keys(p.orm);
+        alert("Ohjelma \""+p.name+"\" lisätty ("+p.weeks.length+" viikkoa)."+(unk.length?"\nTarkista 1RM-arvot Asetuksista: "+unk.join(", ")+" (oletus 100 kg).":""));
+      }
+    }
+  }catch(err){alert("Tuonti epäonnistui: "+err.message)}
+};
+function file(name,text,type){return new File([text],name,{type})}
+function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$("b-csv").onclick=()=>download(file("vena-kirjaukset-"+stamp()+".csv",toCSV(logRows()),"text/csv"));
+$("b-prog").onclick=()=>download(file("ohjelma-"+cur().name.replace(/[^\w-]+/g,"_")+".csv",toCSV(programRows(cur())),"text/csv"));
+$("b-tpl").onclick=()=>download(file("ohjelmapohja.csv",toCSV([
+  ["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","Muistiinpanot"],
+  [1,"Day 1 – Alavartalo","Squat (Barbell)","3 x 5","75","squat","","Pääliike"],
+  [1,"Day 1 – Alavartalo","Leg Press","3 x 10","","","120","Apuliike"],
+  [1,"Day 2 – Penkki","Bench Press (Barbell)","4 x 4","77,5","bench","","Pääliike"],
+  [2,"Day 1 – Alavartalo","Squat (Barbell)","3 x 5","77,5","squat","","Pääliike"]]),"text/csv"));
+$("b-json").onclick=()=>download(file("vena-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json"));
+$("b-share").onclick=async()=>{
+  const f=file("vena-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json");
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Vena varmuuskopio"})}catch(e){}}
+  else{download(f);alert("Jakoa ei tueta tällä selaimella. Tiedosto ladattiin – siirrä se Driveen.")}
+};
+$("b-reset").onclick=()=>{if(confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};
+addEventListener("resize",()=>{if(!$("v-chart").classList.contains("hide"))drawChart()});
+refresh();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
