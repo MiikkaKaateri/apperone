@@ -359,6 +359,10 @@ $("list").addEventListener("input",e=>{
   }
   if(k=="sw"||k=="sr"){
     const sj=l.s[+t.dataset.j],ok=sj.w!=null&&sj.r!=null;
+    const allOk=l.s.every(s=>s.w!=null&&s.r!=null),card=t.closest(".card");
+    if(allOk&&!l.d){l.d=true;l.a=true}else if(!allOk&&l.d&&l.a){l.d=false;delete l.a}
+    if(card){card.classList.toggle("done",!!l.d);card.querySelector("[data-a=done]").textContent=l.d?"✓":""}
+    save();
     const nx=document.getElementById("sr-"+i+"-"+(+t.dataset.j+1));
     if(nx&&ok)nx.classList.remove("hide");
     clearTimeout(advT);
