@@ -45,6 +45,7 @@ select{font-size:16px}
 .done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
 .chkcol{display:flex;flex-direction:column;gap:8px;align-items:center}
 input.need{outline:3px solid #e5484d;animation:nd .4s 3}
+.chk.xb.on{background:var(--inpb);color:var(--fg,inherit)}
 @keyframes nd{50%{outline-color:transparent}}
 .chk.xb,.done .chk.xb{width:34px;height:34px;font-size:16px;background:none;border-color:var(--inpb);color:var(--mut)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -231,7 +232,7 @@ function renderList(){
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
-      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c?`<button class="chk xb" data-a="close" data-i="${i}" aria-label="Sulje sarjat">✕</button>`:""}${l.s&&l.c?`<button class="chk xb" data-a="open" data-i="${i}" aria-label="Näytä sarjat">👁</button>`:""}</div></div>`;
+      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?"open":"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
@@ -257,7 +258,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="r" data-i="${i}" value="${fmt(l.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>
     </div>
-    <div class="acts">${useBtn}<button class="sm" data-a="on" data-i="${i}">Erittele sarjat</button>${clr}</div></div>`;}).join("");
+    <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   updProgress();
 }
 function trackedNames(P){
