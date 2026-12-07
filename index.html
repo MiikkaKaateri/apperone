@@ -200,9 +200,9 @@ function entry(P,week,d,i,r){
 
 function renderChips(){
   const P=cur(),wk=wkOf();
-  $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Vko ${w.week}</button>`).join("");
+  $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Viikko ${w.week}</button>`).join("");
   $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim()}</button>`).join("");
-  $("title").textContent="Vko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim();
+  $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim();
   $("sub").textContent=P.name+((wk.days[P.day]||{}).title&&String(wk.days[P.day].title).includes("–")?" · "+String(wk.days[P.day].title).split("–").slice(1).join("–").trim():"");
   document.querySelectorAll(".chip.on").forEach(c=>c.scrollIntoView({block:"nearest",inline:"center"}));
 }
@@ -312,7 +312,7 @@ $("chart").addEventListener("click",e=>{
   let wi=0,bd=1e9;for(let i=0;i<CH.N;i++){const d=Math.abs(CH.X(i)-x);if(d<bd){bd=d;wi=i}}
   const wk=cur().weeks[wi];
   const parts=CH.series.map(s=>{const p=s.pts.find(q=>q[0]==wi);return `<span style="color:${s.col}">●</span> ${s.n}: <b>${p?fmt(p[2])+" kg":"–"}</b>`});
-  $("tip").innerHTML="Vko "+wk.week+": "+parts.join(" &nbsp; ");
+  $("tip").innerHTML="Viikko "+wk.week+": "+parts.join(" &nbsp; ");
 });
 function renderSettings(){
   const P=cur();
