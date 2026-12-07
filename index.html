@@ -243,7 +243,7 @@ function renderList(){
     }
     if(l.s){
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row">
-      <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
+      <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" enterkeyhint="next" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
       <label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
@@ -349,6 +349,22 @@ $("list").addEventListener("input",e=>{
   save();
   const e1=entry(P,wk.week,P.day,i,r);
   $("e-"+i).textContent=e1.e!=null?fmt(e1.e):"–";
+  if(t.dataset.k=="sr"){
+    clearTimeout(advT);
+    const done=/^(10|[4-9][.,]5)$/.test(t.value.trim());
+    if(done||/^\d$/.test(t.value.trim()))advT=setTimeout(()=>advance(t),done?0:1200);
+  }
+});
+let advT;
+function advance(t){
+ const all=[...document.querySelectorAll("#list input[data-k^=s]")],n=all[all.indexOf(t)+1];
+ if(n&&document.activeElement===t){n.focus();n.select&&n.select()}
+}
+$("list").addEventListener("keydown",e=>{
+ if(e.key!=="Enter"||!e.target.dataset.k)return;
+ e.preventDefault();
+ const all=[...document.querySelectorAll("#list input[data-i='"+e.target.dataset.i+"']")],n=all[all.indexOf(e.target)+1];
+ if(n)n.focus();else e.target.blur();
 });
 $("list").addEventListener("click",e=>{
   const a=e.target.dataset.a;if(!a)return;
