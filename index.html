@@ -169,6 +169,7 @@ const wkOf=()=>{const P=cur();return P.weeks.find(w=>w.week==P.week)||P.weeks[0]
 const fmt=n=>n==null?"":String(Math.round(n*10)/10).replace(".",",");
 const num=v=>{const n=parseFloat(String(v).replace(",",".").replace("%",""));return isNaN(n)?null:n};
 const reps=s=>{const m=/x\s*(\d+)/i.exec(s||"");return m?+m[1]:null};
+const suggRpe=r=>{const m=/@\s*(\d+(?:[.,]\d+)?)/.exec((r.sets||"")+" "+(r.note||""));return m?num(m[1]):null};
 const shortDay=t=>String(t).split(/[–-]/)[0].trim().toLowerCase();
 const planned=r=>{const P=cur();return r.ref&&r.pct!=null&&P.orm[r.ref]?Math.round(P.orm[r.ref]*r.pct/2.5)*2.5:(r.fixed!=null?r.fixed:null)};
 function e1rm(w,rpe,rp){
@@ -228,12 +229,13 @@ function renderList(){
     const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
       <button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
+    const useBtn=!l.d?`<button class="sm pri" data-a="use" data-i="${i}">✓ Tehty ehdotuksella</button>`:"";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
     if(l.s&&l.c){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
       return `<div class="${cls}">${head}
       <div class="meta" style="margin-top:8px">Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b></div>
-      <div class="acts"><button class="sm pri" data-a="open" data-i="${i}">Näytä sarjat</button>${clr}</div></div>`;
+      <div class="acts">${useBtn}<button class="sm pri" data-a="open" data-i="${i}">Näytä sarjat</button>${clr}</div></div>`;
     }
     if(l.s){
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row">
@@ -242,7 +244,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="sr" data-i="${i}" data-j="${j}" value="${fmt(s.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="${cls}">${head}${rows}
-      <div class="acts"><button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="close" data-i="${i}">Sulje sarjat</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>${clr}</div>
+      <div class="acts">${useBtn}<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="close" data-i="${i}">Sulje sarjat</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>${clr}</div>
       <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
     }
     return `<div class="${cls}">${head}
@@ -251,7 +253,7 @@ function renderList(){
       <label>RPE<input type="text" inputmode="decimal" data-k="r" data-i="${i}" value="${fmt(l.r)}" placeholder="–"></label>
       <div class="e1">E1RM<b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>
     </div>
-    <div class="acts">${pl!=null&&l.w==null?`<button class="sm pri" data-a="use" data-i="${i}">✓ Tehty ehdotuksella</button>`:""}<button class="sm" data-a="on" data-i="${i}">Erittele sarjat</button>${clr}</div></div>`;}).join("");
+    <div class="acts">${useBtn}<button class="sm" data-a="on" data-i="${i}">Erittele sarjat</button>${clr}</div></div>`;}).join("");
   updProgress();
 }
 function trackedNames(P){
@@ -356,7 +358,12 @@ $("list").addEventListener("click",e=>{
     l.d=!l.d;
     if(l.d&&!l.s&&l.w==null&&planned(r)!=null)l.w=planned(r);
   }
-  else if(a=="use"){l.w=planned(r);l.d=true}
+  else if(a=="use"){
+    const pl=planned(r),sr=suggRpe(r);
+    if(l.s)l.s.forEach(s=>{if(s.w==null)s.w=pl;if(s.x==null)s.x=reps(r.sets);if(s.r==null)s.r=sr});
+    else{if(l.w==null)l.w=pl;if(l.r==null)l.r=sr}
+    l.d=true;
+  }
   else if(a=="on"){l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
     if(l.w!=null||l.r!=null){l.s[0].w=l.w!=null?l.w:null;l.s[0].r=l.r!=null?l.r:null;delete l.w;delete l.r}}
   else if(a=="close")l.c=true;
