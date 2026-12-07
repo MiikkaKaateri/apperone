@@ -242,7 +242,7 @@ function renderList(){
       <div class="acts">${useBtn}${clr}</div></div>`;
     }
     if(l.s){
-      const fu=l.s.findIndex(s=>s.r==null),vis=fu<0?l.s.length:fu+1;
+      const fu=l.s.findIndex(s=>s.r==null||s.w==null),vis=fu<0?l.s.length:fu+1;
       const rows=l.s.map((s,j)=>{const v=setVals(r,s);return `<div class="row${j>=vis?" hide":""}" id="sr-${i}-${j}">
       <label>Sarja ${j+1} · kg<input type="text" inputmode="decimal" enterkeyhint="next" data-k="sw" data-i="${i}" data-j="${j}" value="${fmt(s.w)}" placeholder="${fmt(pl)}"></label>
       <label>Toistot<input type="text" inputmode="numeric" data-k="sx" data-i="${i}" data-j="${j}" value="${fmt(s.x)}" placeholder="${reps(r.sets)||"–"}"></label>
@@ -355,10 +355,12 @@ $("list").addEventListener("input",e=>{
     const done=/^(10|[4-9][.,]5)$/.test(t.value.trim());
     if(done||/^\d$/.test(t.value.trim()))advT=setTimeout(()=>splitNext(i),done?0:1200);
   }
-  if(t.dataset.k=="sr"){
+  if(k=="sw"||k=="sr"){
+    const sj=l.s[+t.dataset.j],ok=sj.w!=null&&sj.r!=null;
     const nx=document.getElementById("sr-"+i+"-"+(+t.dataset.j+1));
-    if(nx&&v!=null)nx.classList.remove("hide");
+    if(nx&&ok)nx.classList.remove("hide");
     clearTimeout(advT);
+    if(k!="sr"||!ok)return;
     const done=/^(10|[4-9][.,]5)$/.test(t.value.trim());
     if(done||/^\d$/.test(t.value.trim()))advT=setTimeout(()=>advance(t),done?0:1200);
   }
