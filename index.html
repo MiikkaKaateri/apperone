@@ -354,9 +354,16 @@ $("list").addEventListener("click",e=>{
     delete P.logs[key];save();renderList();return;
   }
   const r=wk.days[P.day].rows[i],l=P.logs[key]=P.logs[key]||{};
-  if(a=="done"&&l.d){l.d=false}
+  if(a=="done"&&l.d){
+    l.d=false;
+    if(l.u){
+      const u=l.u;delete l.u;delete l.s;delete l.w;delete l.r;delete l.c;
+      if(u.s)l.s=u.s;if(u.w!=null)l.w=u.w;if(u.r!=null)l.r=u.r;if(u.c)l.c=u.c;
+    }
+  }
   else if(a=="done"||a=="use"){
     const pl=planned(r),sr=suggRpe(r);
+    l.u={s:l.s?JSON.parse(JSON.stringify(l.s)):null,w:l.w,r:l.r,c:l.c};
     if(!l.s){
       l.s=Array.from({length:setCount(r)},()=>({w:l.w!=null?l.w:null,x:null,r:l.r!=null?l.r:null}));
       delete l.w;delete l.r;l.c=true;
