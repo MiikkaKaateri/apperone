@@ -346,6 +346,11 @@ $("list").addEventListener("input",e=>{
   }else{
     if(k=="w")l.w=v;else l.r=v;
     if(l.w==null&&l.r==null&&!l.s&&!l.d)delete P.logs[key];
+    if(setCount(r)<=1&&/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name)){
+      const allOk=l.w!=null&&l.r!=null,card=t.closest(".card");
+      if(allOk&&!l.d){l.d=true;l.a=true}else if(!allOk&&l.d&&l.a){l.d=false;delete l.a}
+      if(card){card.classList.toggle("done",!!l.d);card.querySelector("[data-a=done]").textContent=l.d?"✓":""}
+    }
   }
   save();
   const e1=entry(P,wk.week,P.day,i,r);
