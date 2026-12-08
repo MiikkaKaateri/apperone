@@ -306,12 +306,16 @@ function topItems(P,m){
   LIFTS.forEach(l=>P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>{if(isSet(r)&&l[1].test(r.name)&&isMainVar(r.name)&&!isComp(r.name)&&!seen.some(s=>s.n==r.name.trim()))seen.push({n:r.name.trim()})}))));
   return seen.map((s,k)=>({n:s.n,col:PAL[k%PAL.length],test:r=>r.name.trim()==s.n}));
 }
+function bestIn(P,wk,di,ri,r,rng){
+  const l=P.logs[lk(wk.week,di,ri)]||{};let b=null;
+  (l.s?l.s:[{w:l.w,r:l.r}]).forEach(s=>{const v=setVals(r,s);if(v.e!=null&&v.x>=rng[0]&&v.x<=rng[1]&&(b==null||v.e>b))b=v.e});
+  return b;
+}
 function topBest(P,wks,lift,rng,m){
   let best=null;
   wks.forEach(wk=>wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
     if(!lift.test(r)||!okRow(r,m))return;
-    const x=reps(r.sets);if(x==null||x<rng[0]||x>rng[1])return;
-    const e=entry(P,wk.week,di,ri,r).e;
+    const e=bestIn(P,wk,di,ri,r,rng);
     if(e!=null&&(best==null||e>best))best=e;
   })));
   return best;
@@ -382,7 +386,7 @@ function drawChart(){
   const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=curRng(P),rng=RNG[rg];
   $("topctl").style.display=top?"block":"none";$("blk").innerHTML="";$("sum").innerHTML="";if(top){renderSeg(P);renderSummary(P)}
   $("chartnote").style.display=top?"none":"";
-  const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&okRow(r,m)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
+  const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&okRow(r,m)})):null;
   if(top){renderBlocks(P);renderSets(P)}
   const names=top?defs.map(d=>d.n):trackedNames(P);
   const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue("--mut").trim(),line=cs.getPropertyValue("--line").trim(),card=cs.getPropertyValue("--card").trim();
@@ -403,7 +407,7 @@ function drawChart(){
       let best=null;
       wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
         if(top?!defs[k].pick(wk,di,ri,r):r.name!==n)return;
-        const e=entry(P,wk.week,di,ri,r).e;
+        const e=top?bestIn(P,wk,di,ri,r,rng):entry(P,wk.week,di,ri,r).e;
         if(e!=null&&(best==null||e>best))best=e;
       }));
       if(best!=null)pts.push([wi,Math.max(YMIN,Math.min(best,YMAX)),best]);
