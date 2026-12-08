@@ -524,7 +524,7 @@ $("list").addEventListener("click",e=>{
     }
   }
   else if(a=="done"||a=="use"){
-    if(/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name)){
+    if((/\(single\)/i.test(r.name)&&!/tempo/i.test(r.name))||isTop(r)){
       const ok=l.s?l.s.every(s=>s.r!=null&&s.w!=null):(l.r!=null&&l.w!=null);
       if(!ok){
         if(l.s&&l.c){delete l.c;save()}
