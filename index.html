@@ -297,7 +297,7 @@ const isTop=r=>/@/.test((r.sets||"")+" "+(/^\s*@/.test(r.note||"")?r.note:""))&&
 const isSet=r=>/x\s*\d/i.test(r.sets||"");
 const okRow=(r,m)=>m=="var"?isSet(r):isTop(r);
 const hasTop=P=>P.weeks.some(w=>w.days.some(d=>d.rows.some(r=>isTop(r)&&LIFTS.some(l=>l[1].test(r.name)))));
-const RNG={"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
+const RNG={"1-8":[1,8],"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
 const isMainVar=n=>/competition|larsen|conventional/i.test(n);
 const modeOk=(r,m)=>isMainVar(r.name)&&(m=="all"||(m=="comp")==isComp(r.name));
 function topItems(P,m){
@@ -330,12 +330,12 @@ function renderSummary(P){
     `</div>`+(all?`<div style="margin-top:10px;text-align:center" class="meta">Arvioitu total <b style="color:inherit;font-size:16px">${fmt(tot)} kg</b> · ${dl(tot,t0)} alusta</div>`:"")+`</div>`;
 }
 function renderBlocks(P){
-  const m=S.tmode||"comp",rg=S.trng||"1-3",N=P.weeks.length,sz=Math.ceil(N/3),blocks=[];
+  const m=S.tmode||"comp",rg=S.trng||"1-8",N=P.weeks.length,sz=Math.ceil(N/3),blocks=[];
   for(let b=0;b*sz<N;b++)blocks.push(P.weeks.slice(b*sz,(b+1)*sz));
   const rows=topItems(P,m).map(l=>({n:l.n,v:blocks.map(w=>topBest(P,w,l,RNG[rg],m))})).filter(r=>r.v.some(x=>x!=null));
   const mn={comp:"Kisanostot",var:"Variaatiot",all:"Kaikki"}[m];
   let h=`<h3 style="margin:14px 4px 6px">Blockien parhaat E1RM · ${mn} · toistot ${rg}</h3>`;
-  if(!rows.length){$("blk").innerHTML=h+'<div class="meta" style="margin:4px">Ei vielä dataa. Kirjaa paino ja RPE tämän toistoalueen sarjoille.</div>';return}
+  if(!rows.length){$("blk").innerHTML=h+'<div class="meta" style="margin:4px">Ei vielä dataa. Kirjaa paino ja RPE sarjoille (E1RM lasketaan vain RPE:n kanssa). Kokeile myös toista toistoaluetta.</div>';return}
   h+=`<div class="card"><table style="width:100%;text-align:center;border-collapse:collapse"><tr><th></th>${blocks.map((w,i)=>`<th>B${i+1}<div class="meta" style="font-weight:400">vk ${w[0].week}–${w[w.length-1].week}</div></th>`).join("")}</tr>`;
   rows.forEach(r=>{
     const mx=Math.max(...r.v.filter(x=>x!=null));let prev=null;
@@ -347,13 +347,13 @@ function renderBlocks(P){
   $("blk").innerHTML=h+"</table></div>";
 }
 function renderSeg(){
-  const m=S.tmode||"comp",rg=S.trng||"1-3";
+  const m=S.tmode||"comp",rg=S.trng||"1-8";
   const seg=(items,cur,key)=>items.map(([v,t])=>`<button data-k="${key}" data-v="${v}" style="flex:1;padding:10px 4px;border:0;border-radius:8px;font-size:14px;background:${v==cur?"#3d7be0":"#ffffff1f"};color:#fff">${t}</button>`).join("");
   $("segmode").innerHTML=seg([["comp","Kisanostot"],["var","Variaatiot"],["all","Kaikki"]],m,"tmode");
   $("segrng").innerHTML=seg(Object.keys(RNG).map(k=>[k,k+" toistoa"]),rg,"trng");
 }
 function drawChart(){
-  const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=S.trng||"1-3",rng=RNG[rg];
+  const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=S.trng||"1-8",rng=RNG[rg];
   $("topctl").style.display=top?"block":"none";$("blk").innerHTML="";$("sum").innerHTML="";if(top){renderSeg();renderSummary(P)}
   $("chartnote").style.display=top?"none":"";
   const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&okRow(r,m)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
