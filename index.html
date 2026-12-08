@@ -342,15 +342,15 @@ function renderBlocks(P){
   const mn={comp:"Kisanostot",var:"Variaatiot",all:"Kaikki"}[m];
   let h=`<h3 style="margin:14px 4px 6px">Blockien parhaat E1RM · ${mn} · toistot ${rg}</h3>`;
   if(!rows.length){$("blk").innerHTML=h+'<div class="meta" style="margin:4px">Ei vielä dataa. Kirjaa paino ja RPE sarjoille (E1RM lasketaan vain RPE:n kanssa). Kokeile myös toista toistoaluetta.</div>';return}
-  h+=`<div class="card"><table style="width:100%;text-align:center;border-collapse:collapse"><tr><th></th>${blocks.map((w,i)=>`<th>B${i+1}<div class="meta" style="font-weight:400">vk ${w[0].week}–${w[w.length-1].week}</div></th>`).join("")}</tr>`;
+  h+=`<div class="card"><table style="width:100%;table-layout:fixed;text-align:center;border-collapse:collapse"><colgroup><col style="width:34%">${blocks.map(()=>`<col>`).join("")}</colgroup><tr><th></th>${blocks.map((w,i)=>`<th style="padding-bottom:6px">B${i+1}<div class="meta" style="font-weight:400;font-size:11px;white-space:nowrap">vk ${w[0].week}–${w[w.length-1].week}</div></th>`).join("")}</tr>`;
   rows.forEach(r=>{
     const mx=Math.max(...r.v.filter(x=>x!=null));let prev=null;
-    h+=`<tr style="border-top:1px solid #fff2"><td style="text-align:left;padding:8px 4px 8px 0">${fi(r.n)}</td>`+r.v.map(v=>{
-      if(v==null)return '<td class="meta">–</td>';
+    h+=`<tr style="border-top:1px solid #fff2"><td style="text-align:left;padding:10px 6px 10px 0;font-weight:600;overflow-wrap:anywhere">${fi(r.n)}</td>`+r.v.map(v=>{
+      if(v==null)return '<td class="meta" style="padding:10px 2px">–<div style="font-size:12px">&nbsp;</div></td>';
       const d=prev!=null?Math.round((v-prev)*10)/10:null;prev=v;
-      return `<td style="${v==mx?"font-weight:700":""}">${fmt(v)}${d!=null&&d?`<div style="font-size:12px;color:${d>0?"#4cd27a":"#ff6b6b"}">${d>0?"+":""}${fmt(d)}</div>`:""}</td>`}).join("")+"</tr>";
+      return `<td style="padding:10px 2px;font-size:16px;${v==mx?"font-weight:700;background:#4cd27a14;border-radius:8px":""}">${fmt(v)}<div style="font-size:12px;font-weight:400;color:${d>0?"#4cd27a":"#ff6b6b"}">${d!=null&&d?(d>0?"+":"")+fmt(d):"&nbsp;"}</div></td>`}).join("")+"</tr>";
   });
-  $("blk").innerHTML=h+"</table></div>";
+  $("blk").innerHTML=h+"</table><div class=\"meta\" style=\"margin-top:8px;font-size:12px\">Paras E1RM (kg) · pienempi luku = muutos edelliseen blokkiin</div></div>";
 }
 function curRng(P){
   if(RNG[S.trng])return S.trng;
