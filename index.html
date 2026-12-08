@@ -295,11 +295,18 @@ const isComp=n=>/^(competition squat|competition bench press|conventional deadli
 const isTop=r=>/@/.test((r.sets||"")+" "+(/^\s*@/.test(r.note||"")?r.note:""))&&/x\s*\d/i.test(r.sets||"");
 const hasTop=P=>P.weeks.some(w=>w.days.some(d=>d.rows.some(r=>isTop(r)&&LIFTS.some(l=>l[1].test(r.name)))));
 const RNG={"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
-const modeOk=(r,m)=>m=="all"||(m=="comp")==isComp(r.name);
+const isMainVar=n=>/competition|larsen|conventional/i.test(n);
+const modeOk=(r,m)=>isMainVar(r.name)&&(m=="all"||(m=="comp")==isComp(r.name));
+function topItems(P,m){
+  if(m!="var")return LIFTS.map(l=>({n:l[0],col:l[2],test:r=>l[1].test(r.name)&&modeOk(r,m)}));
+  const seen=[];
+  LIFTS.forEach(l=>P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>{if(isTop(r)&&l[1].test(r.name)&&isMainVar(r.name)&&!isComp(r.name)&&!seen.some(s=>s.n==r.name.trim()))seen.push({n:r.name.trim()})}))));
+  return seen.map((s,k)=>({n:s.n,col:PAL[k%PAL.length],test:r=>r.name.trim()==s.n}));
+}
 function topBest(P,wks,lift,rng,m){
   let best=null;
   wks.forEach(wk=>wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
-    if(!lift[1].test(r.name)||!isTop(r)||!modeOk(r,m))return;
+    if(!lift.test(r)||!isTop(r))return;
     const x=reps(r.sets);if(x==null||x<rng[0]||x>rng[1])return;
     const e=entry(P,wk.week,di,ri,r).e;
     if(e!=null&&(best==null||e>best))best=e;
@@ -312,7 +319,7 @@ function renderBlocks(P){
   for(let b=0;b*sz<N;b++){
     const wks=P.weeks.slice(b*sz,(b+1)*sz);
     h+=`<div class="card"><h3>Block ${b+1} (vk ${wks[0].week}–${wks[wks.length-1].week})</h3><table style="width:100%;text-align:center"><tr><th></th>${keys.map(k=>`<th>${k}</th>`).join("")}</tr>`+
-      LIFTS.map(l=>`<tr><td style="text-align:left">${l[0]}</td>${keys.map(k=>{const v=topBest(P,wks,l,RNG[k],m);return `<td>${v!=null?fmt(v):"–"}</td>`}).join("")}</tr>`).join("")+"</table></div>";
+      topItems(P,m).map(l=>`<tr><td style="text-align:left">${l.n}</td>${keys.map(k=>{const v=topBest(P,wks,l,RNG[k],m);return `<td>${v!=null?fmt(v):"–"}</td>`}).join("")}</tr>`).join("")+"</table></div>";
   }
   $("blk").innerHTML=h;
 }
@@ -321,7 +328,7 @@ function drawChart(){
   $("topctl").style.display=top?"flex":"none";$("blk").innerHTML="";
   $("selmode").value=m;$("selrng").value=rg;
   $("chartnote").style.display=top?"none":"";
-  const defs=top?LIFTS.map(l=>({n:l[0],col:l[2],pick:(wk,di,ri,r)=>l[1].test(r.name)&&isTop(r)&&modeOk(r,m)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
+  const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&isTop(r)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
   if(top)renderBlocks(P);
   const names=top?defs.map(d=>d.n):trackedNames(P);
   const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue("--mut").trim(),line=cs.getPropertyValue("--line").trim(),card=cs.getPropertyValue("--card").trim();
