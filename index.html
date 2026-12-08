@@ -297,7 +297,7 @@ const isTop=r=>/@/.test((r.sets||"")+" "+(/^\s*@/.test(r.note||"")?r.note:""))&&
 const isSet=r=>/x\s*\d/i.test(r.sets||"");
 const okRow=(r,m)=>m=="var"?isSet(r):isTop(r);
 const hasTop=P=>P.weeks.some(w=>w.days.some(d=>d.rows.some(r=>isTop(r)&&LIFTS.some(l=>l[1].test(r.name)))));
-const RNG={"1-8":[1,8],"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
+const RNG={"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
 const isMainVar=n=>/competition|larsen|conventional/i.test(n);
 const modeOk=(r,m)=>isMainVar(r.name)&&(m=="all"||(m=="comp")==isComp(r.name));
 function topItems(P,m){
@@ -330,7 +330,7 @@ function renderSummary(P){
     `</div>`+(all?`<div style="margin-top:10px;text-align:center" class="meta">Arvioitu total <b style="color:inherit;font-size:16px">${fmt(tot)} kg</b> · ${dl(tot,t0)} alusta</div>`:"")+`</div>`;
 }
 function renderBlocks(P){
-  const m=S.tmode||"comp",rg=S.trng||"1-8",N=P.weeks.length,sz=Math.ceil(N/3),blocks=[];
+  const m=S.tmode||"comp",rg=curRng(P),N=P.weeks.length,sz=Math.ceil(N/3),blocks=[];
   for(let b=0;b*sz<N;b++)blocks.push(P.weeks.slice(b*sz,(b+1)*sz));
   const rows=topItems(P,m).map(l=>({n:l.n,v:blocks.map(w=>topBest(P,w,l,RNG[rg],m))})).filter(r=>r.v.some(x=>x!=null));
   const mn={comp:"Kisanostot",var:"Variaatiot",all:"Kaikki"}[m];
@@ -346,6 +346,11 @@ function renderBlocks(P){
   });
   $("blk").innerHTML=h+"</table></div>";
 }
+function curRng(P){
+  if(RNG[S.trng])return S.trng;
+  const m=S.tmode||"comp",its=topItems(P,m);
+  return Object.keys(RNG).find(k=>its.some(it=>topSets(P,it,RNG[k],m).length))||"1-3";
+}
 function topSets(P,it,rng,m){
   const out=[];
   P.weeks.forEach(wk=>wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
@@ -357,7 +362,7 @@ function topSets(P,it,rng,m){
   return out;
 }
 function renderSets(P){
-  const m=S.tmode||"comp",rg=S.trng||"1-8";let h="";
+  const m=S.tmode||"comp",rg=curRng(P);let h="";
   topItems(P,m).forEach(it=>{
     const ss=topSets(P,it,RNG[rg],m);if(!ss.length)return;
     const mx=Math.max(...ss.map(s=>s.e));let prev=null;
@@ -367,15 +372,15 @@ function renderSets(P){
   });
   if(h)$("blk").innerHTML+=`<h3 style="margin:14px 4px 6px">Sarjat vertailussa (liike + toistoalue)</h3>`+h;
 }
-function renderSeg(){
-  const m=S.tmode||"comp",rg=S.trng||"1-8";
+function renderSeg(P){
+  const m=S.tmode||"comp",rg=curRng(P);
   const seg=(items,cur,key)=>items.map(([v,t])=>`<button data-k="${key}" data-v="${v}" style="flex:1;padding:10px 4px;border:0;border-radius:8px;font-size:14px;background:${v==cur?"#3d7be0":"#ffffff1f"};color:#fff">${t}</button>`).join("");
   $("segmode").innerHTML=seg([["comp","Kisanostot"],["var","Variaatiot"],["all","Kaikki"]],m,"tmode");
   $("segrng").innerHTML=seg(Object.keys(RNG).map(k=>[k,k+" toistoa"]),rg,"trng");
 }
 function drawChart(){
-  const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=S.trng||"1-8",rng=RNG[rg];
-  $("topctl").style.display=top?"block":"none";$("blk").innerHTML="";$("sum").innerHTML="";if(top){renderSeg();renderSummary(P)}
+  const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=curRng(P),rng=RNG[rg];
+  $("topctl").style.display=top?"block":"none";$("blk").innerHTML="";$("sum").innerHTML="";if(top){renderSeg(P);renderSummary(P)}
   $("chartnote").style.display=top?"none":"";
   const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&okRow(r,m)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
   if(top){renderBlocks(P);renderSets(P)}
