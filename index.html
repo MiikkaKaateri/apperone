@@ -346,6 +346,27 @@ function renderBlocks(P){
   });
   $("blk").innerHTML=h+"</table></div>";
 }
+function topSets(P,it,rng,m){
+  const out=[];
+  P.weeks.forEach(wk=>wk.days.forEach((d,di)=>d.rows.forEach((r,ri)=>{
+    if(!it.test(r)||!okRow(r,m))return;
+    const l=P.logs[lk(wk.week,di,ri)]||{};
+    const L=l.s?l.s:[{w:l.w,r:l.r}];
+    L.forEach(s=>{const v=setVals(r,s);if(v.e!=null&&v.x>=rng[0]&&v.x<=rng[1])out.push({wk:wk.week,d:shortDay(d.title),w:v.w,x:v.x,r:v.r,e:v.e})});
+  })));
+  return out;
+}
+function renderSets(P){
+  const m=S.tmode||"comp",rg=S.trng||"1-8";let h="";
+  topItems(P,m).forEach(it=>{
+    const ss=topSets(P,it,RNG[rg],m);if(!ss.length)return;
+    const mx=Math.max(...ss.map(s=>s.e));let prev=null;
+    h+=`<div class="card"><h3>${it.n} · toistot ${rg}</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="meta"><th style="text-align:left">Vk</th><th style="text-align:left">Sarja</th><th style="text-align:right">E1RM</th><th style="text-align:right">Muutos</th></tr>`+
+    ss.map(s=>{const d=prev!=null?Math.round((s.e-prev)*10)/10:null;prev=s.e;
+      return `<tr style="border-top:1px solid #fff2;${s.e==mx?"font-weight:700":""}"><td>${s.wk}</td><td>${fmt(s.w)} × ${s.x} @${fmt(s.r)}</td><td style="text-align:right">${fmt(s.e)}</td><td style="text-align:right;color:${d>0?"#4cd27a":"#ff6b6b"}">${d?(d>0?"+":"")+fmt(d):""}</td></tr>`}).join("")+"</table></div>";
+  });
+  if(h)$("blk").innerHTML+=`<h3 style="margin:14px 4px 6px">Sarjat vertailussa (liike + toistoalue)</h3>`+h;
+}
 function renderSeg(){
   const m=S.tmode||"comp",rg=S.trng||"1-8";
   const seg=(items,cur,key)=>items.map(([v,t])=>`<button data-k="${key}" data-v="${v}" style="flex:1;padding:10px 4px;border:0;border-radius:8px;font-size:14px;background:${v==cur?"#3d7be0":"#ffffff1f"};color:#fff">${t}</button>`).join("");
@@ -357,7 +378,7 @@ function drawChart(){
   $("topctl").style.display=top?"block":"none";$("blk").innerHTML="";$("sum").innerHTML="";if(top){renderSeg();renderSummary(P)}
   $("chartnote").style.display=top?"none":"";
   const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&okRow(r,m)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
-  if(top)renderBlocks(P);
+  if(top){renderBlocks(P);renderSets(P)}
   const names=top?defs.map(d=>d.n):trackedNames(P);
   const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue("--mut").trim(),line=cs.getPropertyValue("--line").trim(),card=cs.getPropertyValue("--card").trim();
   const c=$("chart"),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
