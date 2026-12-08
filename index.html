@@ -83,7 +83,8 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
 
 <section id="v-chart" class="hide pad">
   <h3 style="margin:14px 4px 6px">Arvioitu 1RM (E1RM) viikoittain</h3>
-  <div id="topctl" class="hide" style="display:flex;gap:8px;margin:4px"><select id="selmode" style="flex:1"><option value="comp">Kisanostot</option><option value="var">Variaatiot</option><option value="all">Kaikki</option></select><select id="selrng" style="flex:1"><option value="1-3">Toistot 1-3</option><option value="4-6">Toistot 4-6</option><option value="7-8">Toistot 7-8</option></select></div>
+  <div id="sum"></div>
+  <div id="topctl" style="display:none;margin:4px"><div id="segmode" style="display:flex;gap:6px;margin-bottom:6px"></div><div id="segrng" style="display:flex;gap:6px"></div></div>
   <canvas id="chart"></canvas>
   <div class="legend" id="legend"></div>
   <div id="tip">Napauta graafia nähdäksesi viikon tarkat arvot.</div>
@@ -315,20 +316,45 @@ function topBest(P,wks,lift,rng,m){
   })));
   return best;
 }
+function renderSummary(P){
+  const N=P.weeks.length,rows=LIFTS.map(l=>{
+    const it={n:l[0],test:r=>l[1].test(r.name)&&isComp(r.name)},ser=[];
+    P.weeks.forEach(w=>{const v=topBest(P,[w],it,[1,8],"comp");if(v!=null)ser.push(v)});
+    return {n:l[0],col:l[2],first:ser[0],best:ser.length?Math.max(...ser):null};
+  });
+  if(!rows.some(r=>r.best!=null)){$("sum").innerHTML="";return}
+  const dl=(a,b)=>{const d=Math.round((a-b)*10)/10;return d?`<span style="color:${d>0?"#4cd27a":"#ff6b6b"}">${d>0?"+":""}${fmt(d)}</span>`:`<span class="meta">±0</span>`};
+  const all=rows.every(r=>r.best!=null),tot=all?rows.reduce((s,r)=>s+r.best,0):null,t0=all?rows.reduce((s,r)=>s+r.first,0):null;
+  $("sum").innerHTML=`<div class="card"><h3>Paras arvioitu 1RM (kisanostot, toistot 1-8)</h3><div style="display:flex;gap:6px;text-align:center">`+
+    rows.map(r=>`<div style="flex:1"><div class="meta">${r.n}</div><div style="font-size:22px;font-weight:700;color:${r.col}">${r.best!=null?fmt(r.best):"–"}</div><div style="font-size:13px">${r.best!=null?dl(r.best,r.first):""}</div></div>`).join("")+
+    `</div>`+(all?`<div style="margin-top:10px;text-align:center" class="meta">Arvioitu total <b style="color:inherit;font-size:16px">${fmt(tot)} kg</b> · ${dl(tot,t0)} alusta</div>`:"")+`</div>`;
+}
 function renderBlocks(P){
-  const m=S.tmode||"comp",N=P.weeks.length,sz=Math.ceil(N/3),keys=Object.keys(RNG);
-  let h='<h3 style="margin:14px 4px 6px">Blockin paras E1RM</h3>';
-  for(let b=0;b*sz<N;b++){
-    const wks=P.weeks.slice(b*sz,(b+1)*sz);
-    h+=`<div class="card"><h3>Block ${b+1} (vk ${wks[0].week}–${wks[wks.length-1].week})</h3><table style="width:100%;text-align:center"><tr><th></th>${keys.map(k=>`<th>${k}</th>`).join("")}</tr>`+
-      topItems(P,m).map(l=>`<tr><td style="text-align:left">${l.n}</td>${keys.map(k=>{const v=topBest(P,wks,l,RNG[k],m);return `<td>${v!=null?fmt(v):"–"}</td>`}).join("")}</tr>`).join("")+"</table></div>";
-  }
-  $("blk").innerHTML=h;
+  const m=S.tmode||"comp",rg=S.trng||"1-3",N=P.weeks.length,sz=Math.ceil(N/3),blocks=[];
+  for(let b=0;b*sz<N;b++)blocks.push(P.weeks.slice(b*sz,(b+1)*sz));
+  const rows=topItems(P,m).map(l=>({n:l.n,v:blocks.map(w=>topBest(P,w,l,RNG[rg],m))})).filter(r=>r.v.some(x=>x!=null));
+  const mn={comp:"Kisanostot",var:"Variaatiot",all:"Kaikki"}[m];
+  let h=`<h3 style="margin:14px 4px 6px">Blockien parhaat E1RM · ${mn} · toistot ${rg}</h3>`;
+  if(!rows.length){$("blk").innerHTML=h+'<div class="meta" style="margin:4px">Ei vielä dataa. Kirjaa paino ja RPE tämän toistoalueen sarjoille.</div>';return}
+  h+=`<div class="card"><table style="width:100%;text-align:center;border-collapse:collapse"><tr><th></th>${blocks.map((w,i)=>`<th>B${i+1}<div class="meta" style="font-weight:400">vk ${w[0].week}–${w[w.length-1].week}</div></th>`).join("")}</tr>`;
+  rows.forEach(r=>{
+    const mx=Math.max(...r.v.filter(x=>x!=null));let prev=null;
+    h+=`<tr style="border-top:1px solid #fff2"><td style="text-align:left;padding:8px 4px 8px 0">${r.n}</td>`+r.v.map(v=>{
+      if(v==null)return '<td class="meta">–</td>';
+      const d=prev!=null?Math.round((v-prev)*10)/10:null;prev=v;
+      return `<td style="${v==mx?"font-weight:700":""}">${fmt(v)}${d!=null&&d?`<div style="font-size:12px;color:${d>0?"#4cd27a":"#ff6b6b"}">${d>0?"+":""}${fmt(d)}</div>`:""}</td>`}).join("")+"</tr>";
+  });
+  $("blk").innerHTML=h+"</table></div>";
+}
+function renderSeg(){
+  const m=S.tmode||"comp",rg=S.trng||"1-3";
+  const seg=(items,cur,key)=>items.map(([v,t])=>`<button data-k="${key}" data-v="${v}" style="flex:1;padding:10px 4px;border:0;border-radius:8px;font-size:14px;background:${v==cur?"#3d7be0":"#ffffff1f"};color:#fff">${t}</button>`).join("");
+  $("segmode").innerHTML=seg([["comp","Kisanostot"],["var","Variaatiot"],["all","Kaikki"]],m,"tmode");
+  $("segrng").innerHTML=seg(Object.keys(RNG).map(k=>[k,k+" toistoa"]),rg,"trng");
 }
 function drawChart(){
   const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=S.trng||"1-3",rng=RNG[rg];
-  $("topctl").style.display=top?"flex":"none";$("blk").innerHTML="";
-  $("selmode").value=m;$("selrng").value=rg;
+  $("topctl").style.display=top?"block":"none";$("blk").innerHTML="";$("sum").innerHTML="";if(top){renderSeg();renderSummary(P)}
   $("chartnote").style.display=top?"none":"";
   const defs=top?topItems(P,m).map(l=>({n:l.n,col:l.col,pick:(wk,di,ri,r)=>l.test(r)&&okRow(r,m)&&(x=>x!=null&&x>=rng[0]&&x<=rng[1])(reps(r.sets))})):null;
   if(top)renderBlocks(P);
@@ -507,8 +533,8 @@ $("list").addEventListener("click",e=>{
 });
 $("orm").onchange=e=>{const k=e.target.dataset.o,v=num(e.target.value);if(k&&v>0){cur().orm[k]=v;save();renderList()}};
 $("hidepct").onchange=e=>{S.hidePct=e.target.checked;save();renderList()};
-$("selmode").onchange=e=>{S.tmode=e.target.value;save();drawChart()};
-$("selrng").onchange=e=>{S.trng=e.target.value;save();drawChart()};
+$("topctl").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;S[b.dataset.k]=b.dataset.v;save();drawChart()};
+
 $("ymin").onchange=e=>{const v=num(e.target.value);if(v!=null&&v<S.ymax){S.ymin=v;save()}else e.target.value=S.ymin};
 $("ymax").onchange=e=>{const v=num(e.target.value);if(v!=null&&v>S.ymin){S.ymax=v;save()}else e.target.value=S.ymax};
 $("progsel").onchange=e=>{S.active=e.target.value;save();refresh()};
