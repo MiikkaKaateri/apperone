@@ -371,12 +371,16 @@ function renderSets(P){
   const m=S.tmode||"comp",rg=curRng(P);let h="";
   topItems(P,m).forEach(it=>{
     const ss=topSets(P,it,RNG[rg],m);if(!ss.length)return;
-    const mx=Math.max(...ss.map(s=>s.e));let prev=null;
-    h+=`<div class="card"><h3>${fi(it.n)} · toistot ${rg}</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="meta"><th style="text-align:left">Vk</th><th style="text-align:left">Sarja</th><th style="text-align:right">E1RM</th><th style="text-align:right">Muutos</th></tr>`+
+    const es=ss.map(s=>s.e),mx=Math.max(...es),mn=Math.min(...es),first=es[0],last=es[es.length-1];
+    const dt=Math.round((last-first)*10)/10,col=dt>0?"#4cd27a":dt<0?"#ff6b6b":"#aaa";
+    let prev=null;
+    h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0">${fi(it.n)}</h3><span class="meta">${ss.length} sarjaa</span></div>`+
+    `<div style="display:flex;gap:16px;margin:8px 0 10px"><div><div class="meta">Paras</div><div style="font-size:20px;font-weight:700">${fmt(mx)}</div></div><div><div class="meta">Viimeisin</div><div style="font-size:20px;font-weight:700">${fmt(last)}</div></div>${ss.length>1?`<div><div class="meta">Alusta</div><div style="font-size:20px;font-weight:700;color:${col}">${dt>0?"+":""}${fmt(dt)}</div></div>`:""}</div>`+
     ss.map(s=>{const d=prev!=null?Math.round((s.e-prev)*10)/10:null;prev=s.e;
-      return `<tr style="border-top:1px solid #fff2;${s.e==mx?"font-weight:700":""}"><td>${s.wk}</td><td>${fmt(s.w)} × ${s.x} @${fmt(s.r)}</td><td style="text-align:right">${fmt(s.e)}</td><td style="text-align:right;color:${d>0?"#4cd27a":"#ff6b6b"}">${d?(d>0?"+":"")+fmt(d):""}</td></tr>`}).join("")+"</table></div>";
+      const pc=mx>mn?30+70*(s.e-mn)/(mx-mn):100,best=s.e==mx;
+      return `<div style="position:relative;margin:4px 0;padding:7px 8px;border-radius:8px;overflow:hidden;background:#ffffff0d"><div style="position:absolute;left:0;top:0;bottom:0;width:${pc}%;background:${best?"#4cd27a33":"#ffffff14"}"></div><div style="position:relative;display:flex;align-items:center;gap:8px;font-size:14px"><span class="meta" style="min-width:42px">Vk ${s.wk}</span><span style="flex:1"><b>${fmt(s.w)} kg × ${s.x}</b> <span class="meta">RPE ${fmt(s.r)}</span></span><span style="font-weight:${best?700:600}">${best?"★ ":""}${fmt(s.e)}</span><span style="min-width:42px;text-align:right;font-size:12px;color:${d>0?"#4cd27a":"#ff6b6b"}">${d?(d>0?"+":"")+fmt(d):""}</span></div></div>`}).join("")+"</div>";
   });
-  if(h)$("blk").innerHTML+=`<h3 style="margin:14px 4px 6px">Sarjat vertailussa (liike + toistoalue)</h3>`+h;
+  if(h)$("blk").innerHTML+=`<h3 style="margin:14px 4px 2px">Kirjatut sarjat · toistot ${rg}</h3><div class="meta" style="margin:0 4px 6px">E1RM (kg) aikajärjestyksessä · ★ = paras · vihreä/punainen = muutos edelliseen</div>`+h;
 }
 function renderSeg(P){
   const m=S.tmode||"comp",rg=curRng(P);
