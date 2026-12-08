@@ -249,7 +249,7 @@ function renderList(){
     const ra=rangeOf(r),rng=ra?` · Alue <b>${fmt(ra[0])}–${fmt(ra[1])} kg</b>`:"";
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}${rng}</div>`:`<div class="tgt">${sc}${rng}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
-    const head=`<div class="top"><div><h3>${r.name}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
+    const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
       <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
@@ -280,6 +280,8 @@ function renderList(){
     <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   updProgress();
 }
+const FI=[[/Competition 3 Count Pause Bench Press/i,"Kisapenkki 3 sek tauolla"],[/Competition Tempo Bench Press/i,"Kisapenkki tempolla"],[/Competition Squat\/High Bar Squat/i,"Kisakyykky / High Bar -kyykky"],[/Competition Squat/i,"Kisakyykky"],[/Competition Bench Press/i,"Kisapenkki"],[/Larsen Bench Press/i,"Larsen-penkki"],[/Conventional Deadlift Cluster/i,"Maastaveto (perinteinen), cluster"],[/Conventional Deadlift/i,"Maastaveto (perinteinen)"],[/Barbell Romanian Deadlift/i,"Tankoromanialainen maastaveto"],[/Romanian Deadlift/i,"Romanialainen maastaveto"],[/Close Grip Bench Press \(2 fingers in\)/i,"Kapea penkki (2 sormea sisään)"],[/Belt Squat\/Leg Press\/Hack Squat/i,"Vyökyykky / jalkaprässi / hack-kyykky"],[/Belt Squat\/Single Leg Press/i,"Vyökyykky / yhden jalan prässi"],[/Leg Press\/Belt Squat/i,"Jalkaprässi / vyökyykky"],[/Chest Press Machine\/Feet Up Dumbbell Bench Press/i,"Rintaprässi / käsipainopenkki jalat ylhäällä"],[/Machine Chest Press\/Incline Dumbbell Bench Press/i,"Rintaprässi / vinopenkki käsipainoilla"],[/Weighted Dips\/Incline Dumbbell Bench Press/i,"Painotetut dipit / vinopenkki käsipainoilla"],[/Weighted Dips\/Dumbbell Bench Press/i,"Painotetut dipit / käsipainopenkki"],[/Chest Supported T-Bar Row\/Chest Supported Machine Row of Choice/i,"Rintatuettu T-tankosoutu / vipusoutu"],[/Chest Supported Row of Choice/i,"Rintatuettu soutu (vapaa valinta)"],[/Single Arm Cable\/Dumbbell Row/i,"Yhden käden talja- / käsipainosoutu"],[/Single Arm Tricep Pressdown\/Overhead Extension/i,"Yhden käden ojentajapunnerrus / ojennus pään yli"],[/Tricep Rope Pressdown/i,"Ojentajapunnerrus köydellä"],[/Tricep Extension of Choice Drop-Set and Rest-Pause/i,"Ojentajaliike (vapaa), drop-set ja rest-pause"],[/Tricep Extension of Choice/i,"Ojentajaliike (vapaa valinta)"],[/Bicep Curl of Choice Drop-Set and Rest-Pause/i,"Hauiskäännös (vapaa), drop-set ja rest-pause"],[/Bicep Curl of Choice/i,"Hauiskäännös (vapaa valinta)"],[/Dumbbell Curl of Choice/i,"Käsipainohauiskäännös (vapaa valinta)"],[/Hamstring Curl Machine \(Lying or Seated\)/i,"Reisicurl-laite (makuu tai istuen)"],[/Hamstring Curl of Choice Drop-Set and Rest-Pause/i,"Reisicurl (vapaa), drop-set ja rest-pause"],[/Hamstring Curl of Choice/i,"Reisicurl (vapaa valinta)"],[/Lateral Raise of Choice/i,"Sivunosto (vapaa valinta)"],[/Side Lateral of Choice Drop-Set and Rest-Pause/i,"Sivunosto (vapaa), drop-set ja rest-pause"],[/Side Lateral of Choice/i,"Sivunosto (vapaa valinta)"],[/Leg Extension Rest-Pause/i,"Jalkojen ojennus, rest-pause"],[/Pulldown Machine of Choice/i,"Ylätalja-laite (vapaa valinta)"],[/Pulldown of Choice/i,"Ylätalja (vapaa valinta)"],[/Rear Delt Flye of Choice/i,"Takaolkapää-liike (vapaa valinta)"],[/Row Machine of Choice Drop-Set and Rest-Pause/i,"Soutulaite (vapaa), drop-set ja rest-pause"],[/Row Machine of Choice/i,"Soutulaite (vapaa valinta)"],[/Facepulls w\/ External Rotation/i,"Face pull ulkokierrolla"],[/Facepulls/i,"Face pull"],[/Weight Crunches \(Cable or Machine\)/i,"Painotettu vatsarutistus (talja tai laite)"]];
+const fi=n=>{n=String(n);const m=FI.find(x=>x[0].test(n));return m?n.replace(m[0],m[1]):n};
 function trackedNames(P){
   const names=new Set(),mains=new Set();
   P.weeks.forEach(w=>w.days.forEach(d=>d.rows.forEach(r=>{
@@ -330,7 +332,7 @@ function renderSummary(P){
   const dl=(a,b)=>{const d=Math.round((a-b)*10)/10;return d?`<span style="color:${d>0?"#4cd27a":"#ff6b6b"}">${d>0?"+":""}${fmt(d)}</span>`:`<span class="meta">±0</span>`};
   const all=rows.every(r=>r.best!=null),tot=all?rows.reduce((s,r)=>s+r.best,0):null,t0=all?rows.reduce((s,r)=>s+r.first,0):null;
   $("sum").innerHTML=`<div class="card"><h3>Paras arvioitu 1RM (kisanostot, toistot 1-8)</h3><div style="display:flex;gap:6px;text-align:center">`+
-    rows.map(r=>`<div style="flex:1"><div class="meta">${r.n}</div><div style="font-size:22px;font-weight:700;color:${r.col}">${r.best!=null?fmt(r.best):"–"}</div><div style="font-size:13px">${r.best!=null?dl(r.best,r.first):""}</div></div>`).join("")+
+    rows.map(r=>`<div style="flex:1"><div class="meta">${fi(r.n)}</div><div style="font-size:22px;font-weight:700;color:${r.col}">${r.best!=null?fmt(r.best):"–"}</div><div style="font-size:13px">${r.best!=null?dl(r.best,r.first):""}</div></div>`).join("")+
     `</div>`+(all?`<div style="margin-top:10px;text-align:center" class="meta">Arvioitu total <b style="color:inherit;font-size:16px">${fmt(tot)} kg</b> · ${dl(tot,t0)} alusta</div>`:"")+`</div>`;
 }
 function renderBlocks(P){
@@ -343,7 +345,7 @@ function renderBlocks(P){
   h+=`<div class="card"><table style="width:100%;text-align:center;border-collapse:collapse"><tr><th></th>${blocks.map((w,i)=>`<th>B${i+1}<div class="meta" style="font-weight:400">vk ${w[0].week}–${w[w.length-1].week}</div></th>`).join("")}</tr>`;
   rows.forEach(r=>{
     const mx=Math.max(...r.v.filter(x=>x!=null));let prev=null;
-    h+=`<tr style="border-top:1px solid #fff2"><td style="text-align:left;padding:8px 4px 8px 0">${r.n}</td>`+r.v.map(v=>{
+    h+=`<tr style="border-top:1px solid #fff2"><td style="text-align:left;padding:8px 4px 8px 0">${fi(r.n)}</td>`+r.v.map(v=>{
       if(v==null)return '<td class="meta">–</td>';
       const d=prev!=null?Math.round((v-prev)*10)/10:null;prev=v;
       return `<td style="${v==mx?"font-weight:700":""}">${fmt(v)}${d!=null&&d?`<div style="font-size:12px;color:${d>0?"#4cd27a":"#ff6b6b"}">${d>0?"+":""}${fmt(d)}</div>`:""}</td>`}).join("")+"</tr>";
@@ -370,7 +372,7 @@ function renderSets(P){
   topItems(P,m).forEach(it=>{
     const ss=topSets(P,it,RNG[rg],m);if(!ss.length)return;
     const mx=Math.max(...ss.map(s=>s.e));let prev=null;
-    h+=`<div class="card"><h3>${it.n} · toistot ${rg}</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="meta"><th style="text-align:left">Vk</th><th style="text-align:left">Sarja</th><th style="text-align:right">E1RM</th><th style="text-align:right">Muutos</th></tr>`+
+    h+=`<div class="card"><h3>${fi(it.n)} · toistot ${rg}</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="meta"><th style="text-align:left">Vk</th><th style="text-align:left">Sarja</th><th style="text-align:right">E1RM</th><th style="text-align:right">Muutos</th></tr>`+
     ss.map(s=>{const d=prev!=null?Math.round((s.e-prev)*10)/10:null;prev=s.e;
       return `<tr style="border-top:1px solid #fff2;${s.e==mx?"font-weight:700":""}"><td>${s.wk}</td><td>${fmt(s.w)} × ${s.x} @${fmt(s.r)}</td><td style="text-align:right">${fmt(s.e)}</td><td style="text-align:right;color:${d>0?"#4cd27a":"#ff6b6b"}">${d?(d>0?"+":"")+fmt(d):""}</td></tr>`}).join("")+"</table></div>";
   });
@@ -399,7 +401,7 @@ function drawChart(){
   for(let v=YMIN;v<=YMAX;v+=step){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillText(v,L-6,Y(v)+4)}
   if((YMAX-YMIN)%step){g.beginPath();g.moveTo(L,Y(YMAX));g.lineTo(W-R,Y(YMAX));g.stroke();g.fillText(YMAX,L-6,Y(YMAX)+4)}
   g.textAlign="center";P.weeks.forEach((w,i)=>g.fillText(w.week,X(i),H-10));
-  $("legend").innerHTML=names.map((n,k)=>`<span><i style="background:${top?defs[k].col:colorFor(n,k)}"></i>${n.replace(/\s*\(.*$/,"")}</span>`).join("");
+  $("legend").innerHTML=names.map((n,k)=>`<span><i style="background:${top?defs[k].col:colorFor(n,k)}"></i>${top?fi(n):fi(n.replace(/\s*\(.*$/,""))}</span>`).join("");
   CH={X,N,series:[]};
   names.forEach((n,k)=>{
     const pts=[],col=top?defs[k].col:colorFor(n,k);
@@ -426,7 +428,7 @@ $("chart").addEventListener("click",e=>{
   const rect=e.target.getBoundingClientRect(),x=e.clientX-rect.left;
   let wi=0,bd=1e9;for(let i=0;i<CH.N;i++){const d=Math.abs(CH.X(i)-x);if(d<bd){bd=d;wi=i}}
   const wk=cur().weeks[wi];
-  const parts=CH.series.map(s=>{const p=s.pts.find(q=>q[0]==wi);return `<span style="color:${s.col}">●</span> ${s.n}: <b>${p?fmt(p[2])+" kg":"–"}</b>`});
+  const parts=CH.series.map(s=>{const p=s.pts.find(q=>q[0]==wi);return `<span style="color:${s.col}">●</span> ${fi(s.n)}: <b>${p?fmt(p[2])+" kg":"–"}</b>`});
   $("tip").innerHTML="Viikko "+wk.week+": "+parts.join(" &nbsp; ");
 });
 function renderSettings(){
