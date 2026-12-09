@@ -309,7 +309,7 @@ function renderList(){
     if(l.s&&l.c){
       const filled=l.s.filter(s=>s.w!=null||s.x!=null||s.r!=null).length;
       return `<div class="${cls}">${head}
-      <div class="meta" style="margin-top:8px">Sarjoja kirjattu ${filled}/${l.s.length}${l.s.length>1?` · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b>`:` · E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b>`}</div>
+      <div class="meta" style="margin-top:8px">${l.s.length>1?`Sarjoja kirjattu ${filled}/${l.s.length} · Paras E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b>`:`<b>${fmt(e.weight)} kg</b>${e.rpe!=null?" @"+fmt(e.rpe):""} · E1RM: <b>${e.e!=null?fmt(e.e):"–"}</b>`}</div>
       <div class="acts">${useBtn}${clr}</div></div>`;
     }
     if(l.s){
