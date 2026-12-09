@@ -512,13 +512,24 @@ function view(v){
 }
 function refresh(){renderChips();renderList();renderSettings()}
 
+function carryView(P,ow){
+  const a=P.weeks.find(w=>w.week==ow),b=wkOf();if(!a||!b||a===b)return;
+  const da=a.days[P.day],db=b.days[P.day];if(!da||!db)return;
+  da.rows.forEach((ra,i)=>{
+    const ol=P.logs[lk(a.week,P.day,i)],rb=db.rows[i];
+    if(!ol||!ol.s||ol.c||!rb||rb.name!==ra.name||P.logs[lk(b.week,P.day,i)])return;
+    const nl={s:Array.from({length:ol.s.length},()=>({w:null,x:null,r:null}))};
+    if(ol.p)nl.p=true;
+    P.logs[lk(b.week,P.day,i)]=nl;
+  });
+}
 function keepY(f){const y=scrollY,h=document.body.style.minHeight;document.body.style.minHeight=document.documentElement.scrollHeight+"px";f();scrollTo(0,y);document.body.style.minHeight=h}
 document.querySelector("nav").onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
-$("weeks").onclick=e=>{const b=e.target.closest("button");if(!b)return;const P=cur();
+$("weeks").onclick=e=>{const b=e.target.closest("button");if(!b)return;const P=cur(),ow=P.week;
   if(b.dataset.nav){const i=P.weeks.findIndex(w=>w.week==P.week)+ +b.dataset.nav;if(P.weeks[i])P.week=P.weeks[i].week}
   else if(b.dataset.today)jumpToday(P);else return;
-  P.day=Math.min(P.day,wkOf().days.length-1);save();keepY(()=>{renderChips();renderList()})};
-$("weeks").onchange=e=>{if(e.target.id=="wsel"){const P=cur();P.week=+e.target.value;P.day=Math.min(P.day,wkOf().days.length-1);save();keepY(()=>{renderChips();renderList()})}};
+  P.day=Math.min(P.day,wkOf().days.length-1);carryView(P,ow);save();keepY(()=>{renderChips();renderList()})};
+$("weeks").onchange=e=>{if(e.target.id=="wsel"){const P=cur(),ow=P.week;P.week=+e.target.value;P.day=Math.min(P.day,wkOf().days.length-1);carryView(P,ow);save();keepY(()=>{renderChips();renderList()})}};
 $("days").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.d!=null){cur().day=+b.dataset.d;save();renderChips();renderList()}};
 $("list").addEventListener("input",e=>{
   const t=e.target;if(!t.dataset.k)return;
