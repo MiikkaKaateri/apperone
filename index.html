@@ -17,7 +17,7 @@ header h1{margin:0;font-size:18px}
 header small{opacity:.7;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header{padding:8px 14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--card);scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
+.chips::-webkit-scrollbar{display:none}#weeks,#days{gap:6px}
 .chip{flex:0 0 auto;padding:10px 16px;border-radius:20px;background:var(--chip);border:0;font-size:15px;color:var(--fg);min-height:42px}
 .chip.on{background:#fff;color:#0a0b0d;font-weight:700;}
 #prog{height:5px;background:var(--chip)}
@@ -253,8 +253,11 @@ function jumpToday(P){
 }
 function renderChips(){
   const P=cur(),wk=wkOf();
-  $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Viikko ${w.week}</button>`).join("");
-  $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}${(()=>{const sd=sessDate(P,wk.week,i);return sd?`<span style="font-size:12px;opacity:.7"> · ${fd(sd)}</span>`:""})()}</button>`).join("");
+  const wi=P.weeks.indexOf(wk),rg=w=>{const a=sessDate(P,w.week,0),b=sessDate(P,w.week,w.days.length-1);return a?` · ${a.getDate()}.${a.getMonth()+1}.–${b.getDate()}.${b.getMonth()+1}.`:""};
+  const nb=(d,t,dis)=>`<button data-nav="${d}" ${dis?"disabled":""} style="flex:0 0 48px;height:44px;border:0;border-radius:12px;background:var(--chip);color:var(--fg);font-size:24px;opacity:${dis?.35:1}">${t}</button>`;
+  $("weeks").innerHTML=nb(-1,"‹",wi<=0)+`<select id="wsel" style="flex:1;height:44px;border-radius:12px;border:0;background:#fff;color:#0a0b0d;font-size:16px;font-weight:700;text-align:center;text-align-last:center">${P.weeks.map(w=>`<option value="${w.week}" ${w.week==P.week?"selected":""}>Viikko ${w.week} / ${P.weeks.length}${rg(w)}</option>`).join("")}</select>`+nb(1,"›",wi>=P.weeks.length-1)+(P.start?`<button data-today="1" style="flex:0 0 auto;height:44px;padding:0 12px;border:0;border-radius:12px;background:#3d7be0;color:#fff;font-size:14px">Tänään</button>`:"");
+  $("days").innerHTML=wk.days.map((d,i)=>{const sd=sessDate(P,wk.week,i),dn=wk.days[i].rows.length&&wk.days[i].rows.every((r,j)=>(P.logs[lk(wk.week,i,j)]||{}).d);
+    return `<button class="chip ${i==P.day?"on":""}" data-d="${i}" style="flex:1 1 0;min-width:0;padding:6px 4px;border-radius:14px;line-height:1.25">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}${dn?" ✓":""}<div style="font-size:12px;font-weight:400;opacity:.75">${sd?fd(sd):"&nbsp;"}</div></button>`}).join("");
   $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim().replace(/^Day\b/,"Päivä");
   const sdn=sessDate(P,wk.week,P.day),td0=todayD();
   $("sub").textContent=sdn?fd(sdn)+(sdn.getTime()==td0.getTime()?" · tänään":(sdn<td0?" · mennyt":"")+" (tänään "+fd(td0)+")"):"Tänään "+fd(td0);
@@ -493,8 +496,12 @@ function view(v){
 function refresh(){renderChips();renderList();renderSettings()}
 
 document.querySelector("nav").onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
-$("weeks").onclick=e=>{if(e.target.dataset.w){const P=cur();P.week=+e.target.dataset.w;P.day=Math.min(P.day,wkOf().days.length-1);save();renderChips();renderList()}};
-$("days").onclick=e=>{if(e.target.dataset.d!=null){cur().day=+e.target.dataset.d;save();renderChips();renderList()}};
+$("weeks").onclick=e=>{const b=e.target.closest("button");if(!b)return;const P=cur();
+  if(b.dataset.nav){const i=P.weeks.findIndex(w=>w.week==P.week)+ +b.dataset.nav;if(P.weeks[i])P.week=P.weeks[i].week}
+  else if(b.dataset.today)jumpToday(P);else return;
+  P.day=Math.min(P.day,wkOf().days.length-1);save();renderChips();renderList()};
+$("weeks").onchange=e=>{if(e.target.id=="wsel"){const P=cur();P.week=+e.target.value;P.day=Math.min(P.day,wkOf().days.length-1);save();renderChips();renderList()}};
+$("days").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.d!=null){cur().day=+b.dataset.d;save();renderChips();renderList()}};
 $("list").addEventListener("input",e=>{
   const t=e.target;if(!t.dataset.k)return;
   const P=cur(),wk=wkOf(),i=+t.dataset.i,key=lk(wk.week,P.day,i);
