@@ -244,7 +244,10 @@ function startFromComp(P,comp){
   const td=tdays(),n=sessList(P).length,d=parseD(comp);let c=0;
   for(;;){if(td.includes(d.getDay())&&++c==n)return isoD(d);d.setDate(d.getDate()-1)}
 }
-function recalcDates(P){if(P.sm=="comp"&&P.comp)P.start=startFromComp(P,P.comp)}
+function startOf(P){
+  if(S.dsm===undefined){const a=S.programs.find(x=>x.start);if(a){S.dstart=a.start;S.dcomp=a.comp||"";S.dsm=a.sm||"start"}else S.dsm=""}
+  return S.dsm=="comp"&&S.dcomp?startFromComp(P,S.dcomp):(S.dsm=="start"?S.dstart:"")
+}
 function sessDate(P,w,di){const sc=schedule(P);if(!sc)return null;const k=sessList(P).findIndex(s=>s[0]==w&&s[1]==di);return k<0?null:sc[k]}
 const todayD=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 function outWarn(P){
@@ -263,7 +266,7 @@ function renderChips(){
   const P=cur(),wk=wkOf();
   const wi=P.weeks.indexOf(wk),rg=w=>{const a=sessDate(P,w.week,0),b=sessDate(P,w.week,w.days.length-1);return a?` · ${a.getDate()}.${a.getMonth()+1}.–${b.getDate()}.${b.getMonth()+1}.`:""};
   const nb=(d,t,dis)=>`<button data-nav="${d}" ${dis?"disabled":""} style="flex:0 0 48px;height:44px;border:0;border-radius:12px;background:var(--chip);color:var(--fg);font-size:24px;opacity:${dis?.35:1}">${t}</button>`;
-  $("weeks").innerHTML=nb(-1,"‹",wi<=0)+`<select id="wsel" style="flex:1;height:44px;border-radius:12px;border:0;background:#fff;color:#0a0b0d;font-size:16px;font-weight:700;text-align:center;text-align-last:center">${P.weeks.map(w=>`<option value="${w.week}" ${w.week==P.week?"selected":""}>Viikko ${w.week} / ${P.weeks.length}${rg(w)}</option>`).join("")}</select>`+nb(1,"›",wi>=P.weeks.length-1)+(P.start?`<button data-today="1" style="flex:0 0 auto;height:44px;padding:0 12px;border:0;border-radius:12px;background:#3d7be0;color:#fff;font-size:14px">Tänään</button>`:"");
+  $("weeks").innerHTML=nb(-1,"‹",wi<=0)+`<select id="wsel" style="flex:1;height:44px;border-radius:12px;border:0;background:#fff;color:#0a0b0d;font-size:16px;font-weight:700;text-align:center;text-align-last:center">${P.weeks.map(w=>`<option value="${w.week}" ${w.week==P.week?"selected":""}>Viikko ${w.week} / ${P.weeks.length}${rg(w)}</option>`).join("")}</select>`+nb(1,"›",wi>=P.weeks.length-1)+(startOf(P)?`<button data-today="1" style="flex:0 0 auto;height:44px;padding:0 12px;border:0;border-radius:12px;background:#3d7be0;color:#fff;font-size:14px">Tänään</button>`:"");
   $("days").innerHTML=wk.days.map((d,i)=>{const sd=sessDate(P,wk.week,i),dn=wk.days[i].rows.length&&wk.days[i].rows.every((r,j)=>(P.logs[lk(wk.week,i,j)]||{}).d);
     return `<button class="chip ${i==P.day?"on":""}" data-d="${i}" style="flex:1 1 0;min-width:0;padding:6px 4px;border-radius:14px;line-height:1.25">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}${dn?" ✓":""}<div style="font-size:12px;font-weight:400;opacity:.75">${sd?fd(sd):"&nbsp;"}</div></button>`}).join("");
   $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim().replace(/^Day\b/,"Päivä");
@@ -489,8 +492,8 @@ function renderSettings(){
   $("orm").innerHTML=Object.keys(P.orm).map(k=>`<label>${REF_LABEL[k]||k}<input data-o="${k}" type="number" inputmode="decimal" step="2.5" value="${P.orm[k]}"></label>`).join("")||'<div class="meta">Ohjelmassa ei ole 1RM-viitteitä.</div>';
   const sc=schedule(P),td=tdays(),mx=Math.max(...P.weeks.map(w=>w.days.length));
   $("tdays").innerHTML=WDS.map(d=>`<button data-wd="${d}" style="flex:1;padding:10px 0;border:0;border-radius:8px;font-size:14px;color:#fff;background:${td.includes(d)?"#3d7be0":"#ffffff1f"}">${WDL[d][0].toUpperCase()+WDL[d][1]}</button>`).join("");
-  $("dstart").value=P.start||"";$("dcomp").value=P.comp||"";
-  $("dinfo").innerHTML=(sc?"Ensimmäinen treeni <b>"+fd(sc[0])+"</b> · viimeinen <b>"+fd(sc[sc.length-1])+"</b><br>":"Aseta aloituspäivä tai kisapäivä, niin treenit saavat päivämäärät.<br>")+(outWarn(P)?"<span style=\"color:#ffb3b3\">⚠ "+outWarn(P)+"</span><br>":"")+"Ohjelmassa on enintään "+mx+" treeniä viikossa, valittu "+td.length+" päivää."+(td.length<mx?" <span style=\"color:#ff6b6b\">Valitse vähintään "+mx+" päivää.</span>":"")+"<br>Kisapäivä: viimeinen treeni on kisapäivänä tai sitä edeltävänä treenipäivänä.";
+  $("dstart").value=startOf(P)||"";$("dcomp").value=S.dsm=="comp"?S.dcomp:"";
+  $("dinfo").innerHTML=(sc?"Ensimmäinen treeni <b>"+fd(sc[0])+"</b> · viimeinen <b>"+fd(sc[sc.length-1])+"</b><br>":"Aseta aloituspäivä tai kisapäivä, niin treenit saavat päivämäärät.<br>")+(outWarn(P)?"<span style=\"color:#ffb3b3\">⚠ "+outWarn(P)+"</span><br>":"")+"Ohjelmassa on enintään "+mx+" treeniä viikossa, valittu "+td.length+" päivää."+(td.length<mx?" <span style=\"color:#ff6b6b\">Valitse vähintään "+mx+" päivää.</span>":"")+"<br>Päivämäärät koskevat kaikkia ohjelmia (kisapäivä lasketaan kunkin ohjelman pituudesta).<br>Kisapäivä: viimeinen treeni on kisapäivänä tai sitä edeltävänä treenipäivänä.";
   $("hidepct").checked=S.hidePct;$("ymin").value=S.ymin;$("ymax").value=S.ymax;
 }
 function view(v){
@@ -624,16 +627,16 @@ $("list").addEventListener("click",e=>{
   save();renderList();
 });
 $("orm").onchange=e=>{const k=e.target.dataset.o,v=num(e.target.value);if(k&&v>0){cur().orm[k]=v;save();renderList()}};
-$("tdays").onclick=e=>{const d=e.target.dataset.wd;if(d==null)return;const a=tdays().slice(),k=a.indexOf(+d);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(+d);S.tdays=a;const P=cur();recalcDates(P);save();renderSettings();renderChips()};
-$("dstart").onchange=e=>{const P=cur();if(e.target.value){P.start=e.target.value;P.sm="start";P.comp=""}else{P.start="";P.sm=""}jumpToday(P);save();renderSettings();renderChips();renderList()};
-$("dcomp").onchange=e=>{const P=cur();if(e.target.value){P.comp=e.target.value;P.sm="comp";P.start=startFromComp(P,P.comp);jumpToday(P)}else{P.comp="";P.sm=""}save();renderSettings();renderChips();renderList()};
-$("b-dclr").onclick=()=>{const P=cur();P.start="";P.comp="";P.sm="";save();renderSettings();renderChips()};
+$("tdays").onclick=e=>{const d=e.target.dataset.wd;if(d==null)return;const a=tdays().slice(),k=a.indexOf(+d);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(+d);S.tdays=a;save();renderSettings();renderChips()};
+$("dstart").onchange=e=>{const P=cur();if(e.target.value){S.dstart=e.target.value;S.dsm="start";S.dcomp=""}else{S.dstart="";S.dsm=""}jumpToday(P);save();renderSettings();renderChips();renderList()};
+$("dcomp").onchange=e=>{const P=cur();if(e.target.value){S.dcomp=e.target.value;S.dsm="comp";jumpToday(P)}else{S.dcomp="";S.dsm=""}save();renderSettings();renderChips();renderList()};
+$("b-dclr").onclick=()=>{S.dstart="";S.dcomp="";S.dsm="";save();renderSettings();renderChips()};
 $("hidepct").onchange=e=>{S.hidePct=e.target.checked;save();renderList()};
 $("topctl").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;S[b.dataset.k]=b.dataset.v;save();drawChart()};
 
 $("ymin").onchange=e=>{const v=num(e.target.value);if(v!=null&&v<S.ymax){S.ymin=v;save()}else e.target.value=S.ymin};
 $("ymax").onchange=e=>{const v=num(e.target.value);if(v!=null&&v>S.ymin){S.ymax=v;save()}else e.target.value=S.ymax};
-$("progsel").onchange=e=>{S.active=e.target.value;save();refresh()};
+$("progsel").onchange=e=>{S.active=e.target.value;jumpToday(cur());save();refresh()};
 $("b-del").onclick=()=>{
   if(S.programs.length<2)return alert("Vähintään yksi ohjelma pitää jättää.");
   if(!confirm("Poistetaanko ohjelma \""+cur().name+"\" ja sen kirjaukset?"))return;
