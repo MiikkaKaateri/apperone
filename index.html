@@ -302,7 +302,7 @@ function renderList(){
   $("list").innerHTML=day.rows.map((r,i)=>{
     const e=entry(P,wk.week,P.day,i,r),l=P.logs[lk(wk.week,P.day,i)]||{};
     const pl=planned(r),sc=String(r.sets||"").replace(/\s*x\s*/i," × ");
-    const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:(r.pk>0?` · ${Math.round(r.pk*1000)/10} % edellisen rivin painosta`:"");
+    const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
     const ra=rangeOf(r),rng=ra?` · Alue <b>${fmt(ra[0])}–${fmt(ra[1])} kg</b>`:"";
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}${rng}</div>`:`<div class="tgt">${sc}${rng}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
