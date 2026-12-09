@@ -290,7 +290,7 @@ function prevText(P,wk,di,i,r){
   if(!l||(l.w==null&&!l.s))return "";
   const e=entry(P,pw.week,di,pi,pd.rows[pi]);
   if(l.s&&e.e==null)return "";
-  return "Viime viikko: "+fmt(e.weight)+" kg"+(e.rpe!=null?" @"+fmt(e.rpe):"");
+  return "Viime viikko: "+fmt(e.weight)+" kg"+  (e.rpe!=null?" @"+fmt(e.rpe):"")+(e.e!=null?" · E1RM "+fmt(e.e):"");
 }
 function renderList(){
   const P=cur(),wk=wkOf(),day=wk.days[P.day]||wk.days[0];
