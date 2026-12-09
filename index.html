@@ -74,6 +74,7 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
   <div class="chips" id="days"></div>
   <div id="prog"><div id="progbar"></div></div>
   <div id="proglbl"></div>
+  <div id="datewarn" class="hide" style="margin:6px 12px 0;padding:8px 10px;border-radius:10px;background:#ff6b6b26;color:#ffb3b3;font-size:13px"></div>
 </div>
 </div>
 
@@ -246,6 +247,13 @@ function startFromComp(P,comp){
 function recalcDates(P){if(P.sm=="comp"&&P.comp)P.start=startFromComp(P,P.comp)}
 function sessDate(P,w,di){const sc=schedule(P);if(!sc)return null;const k=sessList(P).findIndex(s=>s[0]==w&&s[1]==di);return k<0?null:sc[k]}
 const todayD=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function outWarn(P){
+  const sc=schedule(P);if(!sc)return "";
+  const t=todayD(),a=sc[0],b=sc[sc.length-1];
+  if(t<a)return "Tänään ("+fd(t)+") on ennen ohjelman alkua – ohjelma alkaa "+fd(a)+" ("+Math.round((a-t)/864e5)+" pv päästä).";
+  if(t>b)return "Tänään ("+fd(t)+") on ohjelman jälkeen – ohjelma päättyi "+fd(b)+" ("+Math.round((t-b)/864e5)+" pv sitten).";
+  return "";
+}
 function jumpToday(P){
   const sc=schedule(P);if(!sc)return;
   const t=todayD().getTime(),sl=sessList(P);let k=sc.findIndex(d=>d.getTime()>=t);if(k<0)k=sl.length-1;
@@ -261,6 +269,7 @@ function renderChips(){
   $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim().replace(/^Day\b/,"Päivä");
   const sdn=sessDate(P,wk.week,P.day),td0=todayD();
   $("sub").textContent=sdn?fd(sdn)+(sdn.getTime()==td0.getTime()?" · tänään":(sdn<td0?" · mennyt":"")+" (tänään "+fd(td0)+")"):"Tänään "+fd(td0);
+  const ow=outWarn(P);$("datewarn").textContent="⚠ "+ow;$("datewarn").classList.toggle("hide",!ow);
   document.querySelectorAll(".chip.on").forEach(c=>c.scrollIntoView({block:"nearest",inline:"center"}));
 }
 function updProgress(){
@@ -481,7 +490,7 @@ function renderSettings(){
   const sc=schedule(P),td=tdays(),mx=Math.max(...P.weeks.map(w=>w.days.length));
   $("tdays").innerHTML=WDS.map(d=>`<button data-wd="${d}" style="flex:1;padding:10px 0;border:0;border-radius:8px;font-size:14px;color:#fff;background:${td.includes(d)?"#3d7be0":"#ffffff1f"}">${WDL[d][0].toUpperCase()+WDL[d][1]}</button>`).join("");
   $("dstart").value=P.start||"";$("dcomp").value=P.comp||"";
-  $("dinfo").innerHTML=(sc?"Ensimmäinen treeni <b>"+fd(sc[0])+"</b> · viimeinen <b>"+fd(sc[sc.length-1])+"</b><br>":"Aseta aloituspäivä tai kisapäivä, niin treenit saavat päivämäärät.<br>")+"Ohjelmassa on enintään "+mx+" treeniä viikossa, valittu "+td.length+" päivää."+(td.length<mx?" <span style=\"color:#ff6b6b\">Valitse vähintään "+mx+" päivää.</span>":"")+"<br>Kisapäivä: viimeinen treeni on kisapäivänä tai sitä edeltävänä treenipäivänä.";
+  $("dinfo").innerHTML=(sc?"Ensimmäinen treeni <b>"+fd(sc[0])+"</b> · viimeinen <b>"+fd(sc[sc.length-1])+"</b><br>":"Aseta aloituspäivä tai kisapäivä, niin treenit saavat päivämäärät.<br>")+(outWarn(P)?"<span style=\"color:#ffb3b3\">⚠ "+outWarn(P)+"</span><br>":"")+"Ohjelmassa on enintään "+mx+" treeniä viikossa, valittu "+td.length+" päivää."+(td.length<mx?" <span style=\"color:#ff6b6b\">Valitse vähintään "+mx+" päivää.</span>":"")+"<br>Kisapäivä: viimeinen treeni on kisapäivänä tai sitä edeltävänä treenipäivänä.";
   $("hidepct").checked=S.hidePct;$("ymin").value=S.ymin;$("ymax").value=S.ymax;
 }
 function view(v){
@@ -790,6 +799,7 @@ $("b-share").onclick=async()=>{
   else{download(f);alert("Jakoa ei tueta tällä selaimella. Tiedosto ladattiin – siirrä se Driveen.")}
 };
 $("b-reset").onclick=()=>{if(confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("v-prog").classList.contains("hide"))renderChips()});
 addEventListener("resize",()=>{if(!$("v-chart").classList.contains("hide"))drawChart()});
 jumpToday(cur());refresh();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
