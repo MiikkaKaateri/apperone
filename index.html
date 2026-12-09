@@ -289,7 +289,12 @@ function prevText(P,wk,di,i,r){
   const l=P.logs[lk(pw.week,di,pi)];
   if(!l||(l.w==null&&!l.s))return "";
   const e=entry(P,pw.week,di,pi,pd.rows[pi]);
-  if(l.s&&e.e==null)return "";
+  if(l.s){
+    const ls=l.s.map(s=>setVals(pd.rows[pi],s)).filter(v=>v.e!=null);
+    if(!ls.length)return "";
+    const v=ls[ls.length-1];
+    return "Viime viikko: "+fmt(v.w)+" kg"+(v.r!=null?" @"+fmt(v.r):"")+" · E1RM "+fmt(v.e);
+  }
   return "Viime viikko: "+fmt(e.weight)+" kg"+  (e.rpe!=null?" @"+fmt(e.rpe):"")+(e.e!=null?" · E1RM "+fmt(e.e):"");
 }
 function renderList(){
