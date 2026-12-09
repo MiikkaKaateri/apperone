@@ -235,8 +235,8 @@ const parseD=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[
 const fd=d=>WDL[d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
 const sessList=P=>{const o=[];P.weeks.forEach(w=>w.days.forEach((d,i)=>o.push([w.week,i])));return o};
 function schedule(P){
-  if(!P.start)return null;
-  const td=tdays(),n=sessList(P).length,out=[],d=parseD(P.start);
+  const st=startOf(P);if(!st)return null;
+  const td=tdays(),n=sessList(P).length,out=[],d=parseD(st);
   while(out.length<n){if(td.includes(d.getDay()))out.push(new Date(d));d.setDate(d.getDate()+1)}
   return out;
 }
