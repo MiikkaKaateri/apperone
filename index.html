@@ -265,8 +265,8 @@ function jumpToday(P){
 function renderChips(){
   const P=cur(),wk=wkOf();
   const wi=P.weeks.indexOf(wk),rg=w=>{const a=sessDate(P,w.week,0),b=sessDate(P,w.week,w.days.length-1);return a?` · ${a.getDate()}.${a.getMonth()+1}.–${b.getDate()}.${b.getMonth()+1}.`:""};
-  const nb=(d,t,dis)=>`<button data-nav="${d}" ${dis?"disabled":""} style="flex:0 0 48px;height:44px;border:0;border-radius:12px;background:var(--chip);color:var(--fg);font-size:24px;opacity:${dis?.35:1}">${t}</button>`;
-  $("weeks").innerHTML=nb(-1,"‹",wi<=0)+`<select id="wsel" style="flex:1;height:44px;border-radius:12px;border:0;background:#fff;color:#0a0b0d;font-size:16px;font-weight:700;text-align:center;text-align-last:center">${P.weeks.map(w=>`<option value="${w.week}" ${w.week==P.week?"selected":""}>Viikko ${w.week} / ${P.weeks.length}${rg(w)}</option>`).join("")}</select>`+nb(1,"›",wi>=P.weeks.length-1)+(startOf(P)?`<button data-today="1" style="flex:0 0 auto;height:44px;padding:0 12px;border:0;border-radius:12px;background:#3d7be0;color:#fff;font-size:14px">Tänään</button>`:"");
+  const nb=(d,t,dis)=>`<button data-nav="${d}" ${dis?"disabled":""} style="flex:0 0 40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--fg);font-size:26px;opacity:${dis?.3:.9}">${t}</button>`;
+  $("weeks").innerHTML=nb(-1,"‹",wi<=0)+`<select id="wsel" style="flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid #ffffff2e;background:transparent;color:var(--fg);font-size:15px;font-weight:600;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;padding:0 8px">${P.weeks.map(w=>`<option value="${w.week}" ${w.week==P.week?"selected":""}>Viikko ${w.week}${rg(w)}</option>`).join("")}</select>`+nb(1,"›",wi>=P.weeks.length-1)+(startOf(P)?`<button data-today="1" style="flex:0 0 auto;height:40px;padding:0 12px;border:1px solid #6ea8ff88;border-radius:12px;background:transparent;color:#9cc2ff;font-size:14px">Tänään</button>`:"");
   $("days").innerHTML=wk.days.map((d,i)=>{const sd=sessDate(P,wk.week,i),dn=wk.days[i].rows.length&&wk.days[i].rows.every((r,j)=>(P.logs[lk(wk.week,i,j)]||{}).d);
     return `<button class="chip ${i==P.day?"on":""}" data-d="${i}" style="flex:1 1 0;min-width:0;padding:6px 4px;border-radius:14px;line-height:1.25">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}${dn?" ✓":""}<div style="font-size:12px;font-weight:400;opacity:.75">${sd?fd(sd):"&nbsp;"}</div></button>`}).join("");
   $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim().replace(/^Day\b/,"Päivä");
@@ -321,7 +321,7 @@ function renderList(){
       <div class="e1">E1RM<b id="e-${i}-${j}">${v.e!=null?fmt(v.e):"–"}</b></div></div>`}).join("");
       return `<div class="${cls}">${head}${rows}
       <div class="acts">${useBtn}${l.p?"":`<button class="sm" data-a="add" data-i="${i}">+ Sarja</button><button class="sm" data-a="del" data-i="${i}">− Sarja</button><button class="sm" data-a="off" data-i="${i}">Yksi rivi</button>`}${clr}</div>
-      <div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div></div>`;
+      ${l.s.length>1?`<div class="meta" style="margin-top:8px">Paras E1RM: <b id="e-${i}">${e.e!=null?fmt(e.e):"–"}</b></div>`:""}</div>`;
     }
     return `<div class="${cls}">${head}
     <div class="row">
@@ -534,7 +534,7 @@ $("list").addEventListener("input",e=>{
   }
   save();
   const e1=entry(P,wk.week,P.day,i,r);
-  $("e-"+i).textContent=e1.e!=null?fmt(e1.e):"–";
+  if($("e-"+i))$("e-"+i).textContent=e1.e!=null?fmt(e1.e):"–";
   if((k=="r"||k=="w")&&setCount(r)>1&&!l.s){
     clearTimeout(advT);
     if(l.w!=null&&l.r!=null){
