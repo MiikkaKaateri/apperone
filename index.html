@@ -111,6 +111,18 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
     </div>
   </div>
 
+  <h2>Aikataulu</h2>
+  <div class="card">
+    <h3>Treenipäivät</h3>
+    <div id="tdays" style="display:flex;gap:6px;margin:8px 0"></div>
+    <div class="row">
+      <label>Aloituspäivä<input type="date" id="dstart"></label>
+      <label>Kisapäivä<input type="date" id="dcomp"></label>
+    </div>
+    <div class="meta" id="dinfo" style="margin-top:8px"></div>
+    <button class="btn alt" id="b-dclr">Tyhjennä päivämäärät</button>
+  </div>
+
   <h2>Tuo</h2>
   <div class="card">
     <button class="btn" id="b-imp">Tuo tiedosto</button>
@@ -215,12 +227,37 @@ function entry(P,week,d,i,r){
   return {weight,rpe:l.r!=null?l.r:null,e:e1rm(weight,l.r,reps(r.sets))};
 }
 
+const WDL=["su","ma","ti","ke","to","pe","la"],WDS=[1,2,3,4,5,6,0];
+const tdays=()=>S.tdays&&S.tdays.length?S.tdays:[1,3,5];
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parseD=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+const fd=d=>WDL[d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1)+".";
+const sessList=P=>{const o=[];P.weeks.forEach(w=>w.days.forEach((d,i)=>o.push([w.week,i])));return o};
+function schedule(P){
+  if(!P.start)return null;
+  const td=tdays(),n=sessList(P).length,out=[],d=parseD(P.start);
+  while(out.length<n){if(td.includes(d.getDay()))out.push(new Date(d));d.setDate(d.getDate()+1)}
+  return out;
+}
+function startFromComp(P,comp){
+  const td=tdays(),n=sessList(P).length,d=parseD(comp);let c=0;
+  for(;;){if(td.includes(d.getDay())&&++c==n)return isoD(d);d.setDate(d.getDate()-1)}
+}
+function recalcDates(P){if(P.sm=="comp"&&P.comp)P.start=startFromComp(P,P.comp)}
+function sessDate(P,w,di){const sc=schedule(P);if(!sc)return null;const k=sessList(P).findIndex(s=>s[0]==w&&s[1]==di);return k<0?null:sc[k]}
+const todayD=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function jumpToday(P){
+  const sc=schedule(P);if(!sc)return;
+  const t=todayD().getTime(),sl=sessList(P);let k=sc.findIndex(d=>d.getTime()>=t);if(k<0)k=sl.length-1;
+  P.week=sl[k][0];P.day=sl[k][1];
+}
 function renderChips(){
   const P=cur(),wk=wkOf();
   $("weeks").innerHTML=P.weeks.map(w=>`<button class="chip ${w.week==P.week?"on":""}" data-w="${w.week}">Viikko ${w.week}</button>`).join("");
-  $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}</button>`).join("");
+  $("days").innerHTML=wk.days.map((d,i)=>`<button class="chip ${i==P.day?"on":""}" data-d="${i}">${String(d.title).split("–")[0].trim().replace(/^Day\b/,"Päivä")}${(()=>{const sd=sessDate(P,wk.week,i);return sd?`<span style="font-size:12px;opacity:.7"> · ${fd(sd)}</span>`:""})()}</button>`).join("");
   $("title").textContent="Viikko "+wk.week+" · "+String((wk.days[P.day]||{title:""}).title).split("–")[0].trim().replace(/^Day\b/,"Päivä");
-  $("sub").textContent="";
+  const sdn=sessDate(P,wk.week,P.day),td0=todayD();
+  $("sub").textContent=sdn?fd(sdn)+(sdn.getTime()==td0.getTime()?" · tänään":(sdn<td0?" · mennyt":"")+" (tänään "+fd(td0)+")"):"Tänään "+fd(td0);
   document.querySelectorAll(".chip.on").forEach(c=>c.scrollIntoView({block:"nearest",inline:"center"}));
 }
 function updProgress(){
@@ -438,6 +475,10 @@ function renderSettings(){
   const P=cur();
   $("progsel").innerHTML=S.programs.map(p=>`<option value="${p.id}" ${p.id==P.id?"selected":""}>${p.name}</option>`).join("");
   $("orm").innerHTML=Object.keys(P.orm).map(k=>`<label>${REF_LABEL[k]||k}<input data-o="${k}" type="number" inputmode="decimal" step="2.5" value="${P.orm[k]}"></label>`).join("")||'<div class="meta">Ohjelmassa ei ole 1RM-viitteitä.</div>';
+  const sc=schedule(P),td=tdays(),mx=Math.max(...P.weeks.map(w=>w.days.length));
+  $("tdays").innerHTML=WDS.map(d=>`<button data-wd="${d}" style="flex:1;padding:10px 0;border:0;border-radius:8px;font-size:14px;color:#fff;background:${td.includes(d)?"#3d7be0":"#ffffff1f"}">${WDL[d][0].toUpperCase()+WDL[d][1]}</button>`).join("");
+  $("dstart").value=P.start||"";$("dcomp").value=P.comp||"";
+  $("dinfo").innerHTML=(sc?"Ensimmäinen treeni <b>"+fd(sc[0])+"</b> · viimeinen <b>"+fd(sc[sc.length-1])+"</b><br>":"Aseta aloituspäivä tai kisapäivä, niin treenit saavat päivämäärät.<br>")+"Ohjelmassa on enintään "+mx+" treeniä viikossa, valittu "+td.length+" päivää."+(td.length<mx?" <span style=\"color:#ff6b6b\">Valitse vähintään "+mx+" päivää.</span>":"")+"<br>Kisapäivä: viimeinen treeni on kisapäivänä tai sitä edeltävänä treenipäivänä.";
   $("hidepct").checked=S.hidePct;$("ymin").value=S.ymin;$("ymax").value=S.ymax;
 }
 function view(v){
@@ -567,6 +608,10 @@ $("list").addEventListener("click",e=>{
   save();renderList();
 });
 $("orm").onchange=e=>{const k=e.target.dataset.o,v=num(e.target.value);if(k&&v>0){cur().orm[k]=v;save();renderList()}};
+$("tdays").onclick=e=>{const d=e.target.dataset.wd;if(d==null)return;const a=tdays().slice(),k=a.indexOf(+d);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(+d);S.tdays=a;const P=cur();recalcDates(P);save();renderSettings();renderChips()};
+$("dstart").onchange=e=>{const P=cur();if(e.target.value){P.start=e.target.value;P.sm="start";P.comp=""}else{P.start="";P.sm=""}jumpToday(P);save();renderSettings();renderChips();renderList()};
+$("dcomp").onchange=e=>{const P=cur();if(e.target.value){P.comp=e.target.value;P.sm="comp";P.start=startFromComp(P,P.comp);jumpToday(P)}else{P.comp="";P.sm=""}save();renderSettings();renderChips();renderList()};
+$("b-dclr").onclick=()=>{const P=cur();P.start="";P.comp="";P.sm="";save();renderSettings();renderChips()};
 $("hidepct").onchange=e=>{S.hidePct=e.target.checked;save();renderList()};
 $("topctl").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;S[b.dataset.k]=b.dataset.v;save();drawChart()};
 
@@ -739,7 +784,7 @@ $("b-share").onclick=async()=>{
 };
 $("b-reset").onclick=()=>{if(confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};
 addEventListener("resize",()=>{if(!$("v-chart").classList.contains("hide"))drawChart()});
-refresh();
+jumpToday(cur());refresh();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
