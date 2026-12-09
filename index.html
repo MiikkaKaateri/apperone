@@ -273,7 +273,7 @@ function renderChips(){
   const sdn=sessDate(P,wk.week,P.day),td0=todayD();
   $("sub").textContent=sdn?fd(sdn)+(sdn.getTime()==td0.getTime()?" · tänään":(sdn<td0?" · mennyt":"")+" (tänään "+fd(td0)+")"):"Tänään "+fd(td0);
   const ow=outWarn(P);$("datewarn").textContent="⚠ "+ow;$("datewarn").classList.toggle("hide",!ow);
-  document.querySelectorAll(".chip.on").forEach(c=>c.scrollIntoView({block:"nearest",inline:"center"}));
+  document.querySelectorAll(".chip.on").forEach(c=>{const p=c.parentElement;if(p&&p.scrollWidth>p.clientWidth)p.scrollLeft=c.offsetLeft-(p.clientWidth-c.offsetWidth)/2});
 }
 function updProgress(){
   const P=cur(),wk=wkOf(),day=wk.days[P.day]||wk.days[0],tot=day.rows.length;
@@ -512,12 +512,13 @@ function view(v){
 }
 function refresh(){renderChips();renderList();renderSettings()}
 
+function keepY(f){const y=scrollY,h=document.body.style.minHeight;document.body.style.minHeight=document.documentElement.scrollHeight+"px";f();scrollTo(0,y);document.body.style.minHeight=h}
 document.querySelector("nav").onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
 $("weeks").onclick=e=>{const b=e.target.closest("button");if(!b)return;const P=cur();
   if(b.dataset.nav){const i=P.weeks.findIndex(w=>w.week==P.week)+ +b.dataset.nav;if(P.weeks[i])P.week=P.weeks[i].week}
   else if(b.dataset.today)jumpToday(P);else return;
-  P.day=Math.min(P.day,wkOf().days.length-1);save();renderChips();renderList()};
-$("weeks").onchange=e=>{if(e.target.id=="wsel"){const P=cur();P.week=+e.target.value;P.day=Math.min(P.day,wkOf().days.length-1);save();renderChips();renderList()}};
+  P.day=Math.min(P.day,wkOf().days.length-1);save();keepY(()=>{renderChips();renderList()})};
+$("weeks").onchange=e=>{if(e.target.id=="wsel"){const P=cur();P.week=+e.target.value;P.day=Math.min(P.day,wkOf().days.length-1);save();keepY(()=>{renderChips();renderList()})}};
 $("days").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.d!=null){cur().day=+b.dataset.d;save();renderChips();renderList()}};
 $("list").addEventListener("input",e=>{
   const t=e.target;if(!t.dataset.k)return;
