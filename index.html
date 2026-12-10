@@ -682,7 +682,7 @@ const norm=s=>String(s).trim().toLowerCase().replace(/[^a-zåäö0-9%]/g,"");
 function colIndex(head){
   const h=head.map(norm),find=(...k)=>h.findIndex(x=>k.some(y=>x==y||x.startsWith(y)));
   return {week:find("viikko","week"),day:find("päivä","paiva","day"),name:find("liike","exercise"),sets:find("sarjat","sets"),
-    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),set:h.findIndex(x=>x=="sarja"||x=="setnro"),reps:h.findIndex(x=>x=="toistot"||x=="reps"),note:find("muistiinpanot","huomio","note"),rr:h.findIndex(x=>x=="alueviite"),bk:h.findIndex(x=>x=="bekerroin"),tk:h.findIndex(x=>x=="tekerroin"),bn:h.findIndex(x=>x=="alueaskeleet"),pk:h.findIndex(x=>x=="edellinenkerroin"),po:h.findIndex(x=>x=="edellinenrivi"),pw:h.findIndex(x=>x=="edellinenviikko"),af:h.findIndex(x=>x=="alueaskelkerroin"),aw:h.findIndex(x=>x=="alueviikkoero"),ar:h.findIndex(x=>x=="aluerivi"),be:h.findIndex(x=>x=="berange"),te:h.findIndex(x=>x=="terange")};
+    pct:find("%","prosentti","percent"),ref:find("1rmviite","1rm","ref"),weight:find("paino","weight"),rpe:find("rpe"),set:h.findIndex(x=>x=="sarja"||x=="setnro"),reps:h.findIndex(x=>x=="toistot"||x=="reps"),note:find("muistiinpanot","huomio","note"),rr:h.findIndex(x=>x=="alueviite"),bk:h.findIndex(x=>x=="bekerroin"),tk:h.findIndex(x=>x=="tekerroin"),bn:h.findIndex(x=>x=="alueaskeleet"),pk:h.findIndex(x=>x=="edellinenkerroin"),po:h.findIndex(x=>x=="edellinenrivi"),pw:h.findIndex(x=>x=="edellinenviikko"),af:h.findIndex(x=>x=="alueaskelkerroin"),aw:h.findIndex(x=>x=="alueviikkoero"),ar:h.findIndex(x=>x=="aluerivi"),be:h.findIndex(x=>x=="berange"),te:h.findIndex(x=>x=="terange"),ov:h.findIndex(x=>x=="1rmarvo")};
 }
 function csvToProgram(rows,name){
   const c=colIndex(rows[0]);
@@ -697,6 +697,7 @@ function csvToProgram(rows,name){
     const ref=c.ref>=0?String(r[c.ref]).trim().toLowerCase():"";
     if(ref&&!(ref in orm))orm[ref]=100;
     const rrf=c.rr>=0?String(r[c.rr]).trim().toLowerCase():"";if(rrf&&!(rrf in orm))orm[rrf]=100;
+    const ov=c.ov>=0?num(r[c.ov]):null,ok=ref||rrf;if(ov&&ok)orm[ok]=ov;
     d.rows.push({name:String(r[c.name]).trim(),sets:c.sets>=0?String(r[c.sets]).trim():"",pct:ref?pct:pct,ref:ref||null,
       fixed:c.weight>=0?num(r[c.weight]):null,note:c.note>=0?String(r[c.note]).trim():"",
       be:c.be>=0?num(r[c.be]):null,te:c.te>=0?num(r[c.te]):null,
