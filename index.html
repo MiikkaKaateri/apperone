@@ -206,6 +206,7 @@ const reps=s=>{const m=/x\s*(\d+)/i.exec(s||"");return m?+m[1]:null};
 const suggRpe=r=>{const m=/@\s*(\d+(?:[.,]\d+)?)/.exec((r.sets||"")+" "+(r.note||""));return m?num(m[1]):null};
 const shortDay=t=>String(t).split(/[–-]/)[0].trim().toLowerCase();
 const planned=r=>{const P=cur();
+  if(r.ref&&r.pct!=null&&P.orm[r.ref])return Math.round(P.orm[r.ref]*r.pct*(r.vk>0?r.vk:1)/2.5)*2.5;
   if(r.pk>0&&r.pid&&r._c){const wo=P.weeks.find(x=>x.week==r._c.week-(r.pw||0)),dy=wo&&wo.days[r._c.d],ix=dy?dy.rows.findIndex(x=>x.id==r.pid&&x!==r):-1;if(ix<0)return null;const b=entry(P,wo.week,r._c.d,ix,dy.rows[ix]).weight;return b>0?m25(b*r.pk):null}
   if(r.pk>0&&r._c&&r.pw){const wo=P.weeks.find(x=>x.week==r._c.week-r.pw),dy=wo&&wo.days[r._c.d],rw=dy&&dy.rows[r.po];if(!rw)return null;const b=entry(P,wo.week,r._c.d,r.po,rw).weight;return b>0?m25(b*r.pk):null}
   const pi=r._c?r._c.i-(r.po>0?r.po:1):-1;if(r.pk>0&&pi>=0){const b=entry(P,r._c.week,r._c.d,pi,r._c.rows[pi]).weight;return b>0?m25(b*r.pk):null}
@@ -734,7 +735,8 @@ function csvToProgram(rows,name){
     const wk=weeks.get(wn),dt=String(r[c.day]).trim();
     let d=wk.days.find(x=>x.title==dt);if(!d){d={title:dt,rows:[]};wk.days.push(d)}
     let pct=c.pct>=0?num(r[c.pct]):null;if(pct!=null&&pct>1.5)pct/=100;
-    const ref=c.ref>=0?String(r[c.ref]).trim().toLowerCase():"";
+    let ref=c.ref>=0?String(r[c.ref]).trim().toLowerCase():"";
+    if(!ref&&pct!=null){const al=c.rr>=0?String(r[c.rr]).trim().toLowerCase():"",nm=String(r[c.name]).toLowerCase();ref=al||(/bench|penkki/.test(nm)?"bench":/dead|maastaveto/.test(nm)?"dead":/squat|kyykky/.test(nm)?"squat":"")}
     if(ref&&!(ref in orm))orm[ref]=100;
     const rrf=c.rr>=0?String(r[c.rr]).trim().toLowerCase():"";if(rrf&&!(rrf in orm))orm[rrf]=100;
     const ov=c.ov>=0?num(r[c.ov]):null,ok=ref||rrf;if(ov&&ok)orm[ok]=ov;
