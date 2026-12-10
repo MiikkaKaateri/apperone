@@ -216,7 +216,7 @@ function autoRange(r,o){
   const ra=+m[2],rb=m[3]?+m[3]:ra,pa=num(m[4]),pb=m[5]?num(m[5]):pa;
   const wt=(rp,rpe)=>{rpe=Math.min(10,Math.max(4,Math.round(rpe*2)/2));if(rp<1||rp>12)return null;return m25(o*TBL[rpe][rp-1]/100)};
   const lo=wt(Math.max(ra,rb),Math.min(pa,pb)),hi=wt(Math.min(ra,rb),Math.max(pa,pb));
-  return lo!=null&&hi!=null?[m25(lo*0.97),m25(hi*1.03)]:null;
+  return lo!=null&&hi!=null?(c=>[m25(c*0.97),m25(c*1.03)])((lo+hi)/2):null;
 }
 function rangeOf(r){
   const P=cur(),o=r.rr&&P.orm[r.rr];
