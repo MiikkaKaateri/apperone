@@ -182,7 +182,17 @@ if(!S){
   S={programs:[mkProgram(window.PROGRAM)],active:null,hidePct:false,ymin:100,ymax:270};
   S.active=S.programs[0].id;
 }
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+function syncAuto(){
+  S.programs.forEach(P=>{
+    const ks=Object.keys(P.logs).filter(k=>P.logs[k].s&&P.logs[k].s.some(s=>s.aw)).map(k=>k.split("-").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+    if(!ks.length)return;
+    const prev=S.active;S.active=P.id;link(P);
+    ks.forEach(([w,d,i])=>{const wk=P.weeks.find(x=>x.week==w),r=wk&&wk.days[d]&&wk.days[d].rows[i];if(!r)return;
+      const pl=planned(r);if(pl!=null)P.logs[lk(w,d,i)].s.forEach(s=>{if(s.aw)s.w=pl})});
+    S.active=prev;
+  });
+}
+const save=()=>{try{syncAuto()}catch(x){}localStorage.setItem(KEY,JSON.stringify(S))};
 const linked=new WeakSet();
 function link(P){
   if(linked.has(P))return;linked.add(P);
@@ -222,7 +232,8 @@ function entry(P,week,d,i,r){
   if(l.s){
     let best=null;
     l.s.forEach(s=>{const v=setVals(r,s);if(v.e!=null&&(best==null||v.e>best.e))best=v});
-    return {weight:best?best.w:planned(r),rpe:best?best.r:null,e:best?best.e:null};
+    const fw=l.s.find(s=>s.w!=null);
+    return {weight:best?best.w:fw?fw.w:planned(r),rpe:best?best.r:null,e:best?best.e:null};
   }
   const weight=l.w!=null?l.w:planned(r);
   return {weight,rpe:l.r!=null?l.r:null,e:e1rm(weight,l.r,reps(r.sets))};
@@ -531,14 +542,29 @@ $("weeks").onclick=e=>{const b=e.target.closest("button");if(!b)return;const P=c
   P.day=Math.min(P.day,wkOf().days.length-1);carryView(P,ow);save();keepY(()=>{renderChips();renderList()})};
 $("weeks").onchange=e=>{if(e.target.id=="wsel"){const P=cur(),ow=P.week;P.week=+e.target.value;P.day=Math.min(P.day,wkOf().days.length-1);carryView(P,ow);save();keepY(()=>{renderChips();renderList()})}};
 $("days").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.d!=null){cur().day=+b.dataset.d;save();renderChips();renderList()}};
+function refreshPlanned(){
+  const P=cur(),wk=wkOf(),day=wk.days[P.day],cards=$("list").children;
+  day.rows.forEach((r,i)=>{
+    const c=cards[i];if(!c)return;
+    const pl=planned(r),b=c.querySelector(".tgt b");
+    if(b&&pl!=null&&b.textContent!=fmt(pl)+" kg"&&/^Tavoite/.test(b.parentNode.textContent))b.textContent=fmt(pl)+" kg";
+    c.querySelectorAll("input[data-k=w],input[data-k=sw]").forEach(inp=>{inp.placeholder=fmt(pl)});
+    const l=P.logs[lk(wk.week,P.day,i)]||{};
+    if(l.s)l.s.forEach((s,j)=>{if(s.aw){const inp=c.querySelector(`input[data-k=sw][data-j="${j}"]`);if(inp&&document.activeElement!==inp)inp.value=fmt(s.w)}});
+    if(l.s&&l.c&&l.s.length==1){const mb=c.querySelector(".meta b");const e=entry(P,wk.week,P.day,i,r);if(mb)mb.textContent=fmt(e.weight)+" kg"}
+    if(!l.s){const e=entry(P,wk.week,P.day,i,r),el=$("e-"+i);if(el)el.textContent=e.e!=null?fmt(e.e):"–"}
+    else l.s.forEach((s,j)=>{const el=$("e-"+i+"-"+j);if(el){const v=setVals(r,s);el.textContent=v.e!=null?fmt(v.e):"–"}});
+  });
+}
 $("list").addEventListener("input",e=>{
   const t=e.target;if(!t.dataset.k)return;
+  setTimeout(refreshPlanned,0);
   const P=cur(),wk=wkOf(),i=+t.dataset.i,key=lk(wk.week,P.day,i);
   const r=wk.days[P.day].rows[i];
   const l=P.logs[key]=P.logs[key]||{},v=num(t.value),k=t.dataset.k;
   if(k[0]=="s"){
     const j=+t.dataset.j,s=l.s[j];
-    s[k[1]]=v;
+    s[k[1]]=v;if(k=="sw")delete s.aw;
     $("e-"+i+"-"+j).textContent=setVals(r,s).e!=null?fmt(setVals(r,s).e):"–";
   }else{
     if(k=="w")l.w=v;else l.r=v;
@@ -626,7 +652,7 @@ $("list").addEventListener("click",e=>{
       l.s=Array.from({length:setCount(r)},()=>({w:l.w!=null?l.w:null,x:null,r:l.r!=null?l.r:null}));
       delete l.w;delete l.r;l.c=true;
     }
-    l.s.forEach(s=>{if(s.w==null)s.w=pl;if(s.x==null)s.x=reps(r.sets);if(s.r==null)s.r=sr});
+    l.s.forEach(s=>{if(s.w==null){s.w=pl;if(pl!=null)s.aw=true}if(s.x==null)s.x=reps(r.sets);if(s.r==null)s.r=sr});
     l.d=true;delete l.p;
   }
   else if(a=="on"){l.s=Array.from({length:setCount(r)},()=>({w:null,x:null,r:null}));
