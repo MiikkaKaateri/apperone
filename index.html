@@ -152,7 +152,7 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
   <button data-v="set">Asetukset</button>
 </nav>
 
-<script src="data.js"></script>
+
 <script>
 const TBL={
 10:[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0],
@@ -179,8 +179,7 @@ function mkProgram(p){
 }
 let S=JSON.parse(localStorage.getItem(KEY)||"null");
 if(!S){
-  S={programs:[mkProgram(window.PROGRAM)],active:null,hidePct:false,ymin:100,ymax:270};
-  S.active=S.programs[0].id;
+  S={programs:[],active:null,hidePct:false,ymin:100,ymax:270};
 }
 function syncAuto(){
   S.programs.forEach(P=>{
@@ -274,7 +273,9 @@ function jumpToday(P){
   P.week=sl[k][0];P.day=sl[k][1];
 }
 function renderChips(){
-  const P=cur(),wk=wkOf();
+  const P=cur();
+  if(!P){$("weeks").innerHTML="";$("days").innerHTML="";$("title").textContent="Apperone";$("sub").textContent="Ei ohjelmaa";$("datewarn").classList.add("hide");return}
+  const wk=wkOf();
   const wi=P.weeks.indexOf(wk),rg=w=>{const a=sessDate(P,w.week,0),b=sessDate(P,w.week,w.days.length-1);return a?` · ${a.getDate()}.${a.getMonth()+1}.–${b.getDate()}.${b.getMonth()+1}.`:""};
   const nb=(d,t,dis)=>`<button data-nav="${d}" ${dis?"disabled":""} style="flex:0 0 40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--fg);font-size:26px;opacity:${dis?.3:.9}">${t}</button>`;
   $("weeks").innerHTML=nb(-1,"‹",wi<=0)+`<select id="wsel" style="flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid #ffffff2e;background:transparent;color:var(--fg);font-size:15px;font-weight:600;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;padding:0 8px">${P.weeks.map(w=>`<option value="${w.week}" ${w.week==P.week?"selected":""}>Viikko ${w.week}${rg(w)}</option>`).join("")}</select>`+nb(1,"›",wi>=P.weeks.length-1)+(startOf(P)?`<button data-today="1" style="flex:0 0 auto;height:40px;padding:0 12px;border:1px solid #6ea8ff88;border-radius:12px;background:transparent;color:#9cc2ff;font-size:14px">Tänään</button>`:"");
@@ -309,6 +310,7 @@ function prevText(P,wk,di,i,r){
   return "Viime viikko: "+fmt(e.weight)+" kg"+  (e.rpe!=null?" @"+fmt(e.rpe):"")+(e.e!=null?" · E1RM "+fmt(e.e):"");
 }
 function renderList(){
+  if(!cur()){$("list").innerHTML='<div class="card"><h3>Ei ohjelmaa</h3><div class="meta" style="margin-top:8px">Tuo ohjelma: Asetukset → Tuo CSV.</div></div>';$("progbar").style.width="0%";return}
   const P=cur(),wk=wkOf(),day=wk.days[P.day]||wk.days[0];
   $("list").innerHTML=day.rows.map((r,i)=>{
     const e=entry(P,wk.week,P.day,i,r),l=P.logs[lk(wk.week,P.day,i)]||{};
@@ -504,6 +506,7 @@ $("chart").addEventListener("click",e=>{
 });
 function renderSettings(){
   const P=cur();
+  if(!P){$("progsel").innerHTML='<option>Ei ohjelmaa</option>';$("orm").innerHTML='';$("tdays").innerHTML='';$("dinfo").textContent='';$("hidepct").checked=S.hidePct;$("ymin").value=S.ymin;$("ymax").value=S.ymax;return}
   $("progsel").innerHTML=S.programs.map(p=>`<option value="${p.id}" ${p.id==P.id?"selected":""}>${p.name}</option>`).join("");
   $("orm").innerHTML=Object.keys(P.orm).map(k=>`<label>${REF_LABEL[k]||k}<input data-o="${k}" type="number" inputmode="decimal" step="2.5" value="${P.orm[k]}"></label>`).join("")||'<div class="meta">Ohjelmassa ei ole 1RM-viitteitä.</div>';
   const sc=schedule(P),td=tdays(),mx=Math.max(...P.weeks.map(w=>w.days.length));
@@ -516,7 +519,8 @@ function view(v){
   ["prog","chart","set"].forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
   $("chipbar").classList.toggle("hide",v!="prog");
-  if(v=="chart"){$("title").textContent="Kehitys";$("sub").textContent=cur().name;drawChart()}
+  if(v=="chart"&&!cur()){$("title").textContent="Kehitys";$("sub").textContent="Ei ohjelmaa"}
+  else if(v=="chart"){$("title").textContent="Kehitys";$("sub").textContent=cur().name;drawChart()}
   else if(v=="set"){$("title").textContent="Asetukset";$("sub").textContent="";renderSettings()}
   else renderChips();
   scrollTo(0,0);
@@ -681,9 +685,9 @@ $("ymin").onchange=e=>{const v=num(e.target.value);if(v!=null&&v<S.ymax){S.ymin=
 $("ymax").onchange=e=>{const v=num(e.target.value);if(v!=null&&v>S.ymin){S.ymax=v;save()}else e.target.value=S.ymax};
 $("progsel").onchange=e=>{S.active=e.target.value;jumpToday(cur());save();refresh()};
 $("b-del").onclick=()=>{
-  if(S.programs.length<2)return alert("Vähintään yksi ohjelma pitää jättää.");
+  if(!cur())return;
   if(!confirm("Poistetaanko ohjelma \""+cur().name+"\" ja sen kirjaukset?"))return;
-  S.programs=S.programs.filter(p=>p.id!=S.active);S.active=S.programs[0].id;save();refresh();
+  S.programs=S.programs.filter(p=>p.id!=S.active);S.active=S.programs[0]?S.programs[0].id:null;save();refresh();if(!cur())view("set");
 };
 
 /* ---------- CSV ---------- */
@@ -845,10 +849,10 @@ $("b-share").onclick=async()=>{
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Apperone varmuuskopio"})}catch(e){}}
   else{download(f);alert("Jakoa ei tueta tällä selaimella. Tiedosto ladattiin – siirrä se Driveen.")}
 };
-$("b-reset").onclick=()=>{if(confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};
+$("b-reset").onclick=()=>{if(cur()&&confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("v-prog").classList.contains("hide"))renderChips()});
 addEventListener("resize",()=>{if(!$("v-chart").classList.contains("hide"))drawChart()});
-jumpToday(cur());refresh();
+if(cur())jumpToday(cur());refresh();if(!cur())view("set");
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
