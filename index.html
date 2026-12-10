@@ -210,17 +210,8 @@ const planned=r=>{const P=cur();
   const pi=r._c?r._c.i-(r.po>0?r.po:1):-1;if(r.pk>0&&pi>=0){const b=entry(P,r._c.week,r._c.d,pi,r._c.rows[pi]).weight;return b>0?m25(b*r.pk):null}
   return r.ref&&r.pct!=null&&P.orm[r.ref]?Math.round(P.orm[r.ref]*r.pct/2.5)*2.5:(r.fixed!=null?r.fixed:null)};
 const m25=v=>Math.round(v/2.5+1e-9)*2.5;
-function autoRange(r,o){
-  const m=/(\d+)\s*x\s*(\d+)(?:\s*-\s*(\d+))?\s*@\s*(\d+(?:[.,]\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?/i.exec(r.sets||"");
-  if(!m)return null;
-  const ra=+m[2],rb=m[3]?+m[3]:ra,pa=num(m[4]),pb=m[5]?num(m[5]):pa;
-  const wt=(rp,rpe)=>{rpe=Math.min(10,Math.max(4,Math.round(rpe*2)/2));if(rp<1||rp>12)return null;return m25(o*TBL[rpe][rp-1]/100)};
-  const lo=wt(Math.max(ra,rb),Math.min(pa,pb)),hi=wt(Math.min(ra,rb),Math.max(pa,pb));
-  return lo!=null&&hi!=null?[lo,hi]:null;
-}
 function rangeOf(r){
   const P=cur(),o=r.rr&&P.orm[r.rr];
-  if(o&&!(r.bk>0&&r.tk>0)&&!(r.be!=null&&r.te!=null)){const a=autoRange(r,o);if(a)return a}
   if(o&&r.bk>0&&r.tk>0){const f=k=>{let v=m25(o*k);for(let i=0;i<(r.bn||0);i++)v=m25(v*0.965);return v};return [f(r.bk),f(r.tk)]}
   if(r.af>0&&r._c){const wo=P.weeks.find(x=>x.week==r._c.week+r.aw),dy=wo&&wo.days[r._c.d],tr=dy&&dy.rows[r.ar],t=tr&&tr!==r?rangeOf(tr):null;if(t)return [m25(t[0]*r.af),m25(t[1]*r.af)]}
   return r.be!=null&&r.te!=null?[r.be,r.te]:null;
@@ -325,7 +316,7 @@ function renderList(){
     const e=entry(P,wk.week,P.day,i,r),l=P.logs[lk(wk.week,P.day,i)]||{};
     const pl=planned(r),sc=String(r.sets||"").replace(/\s*x\s*/i," × ");
     const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
-    const ra=rangeOf(r),rng=ra?` · Alue <b>${ra[0]==ra[1]?fmt(ra[0]):fmt(ra[0])+"–"+fmt(ra[1])} kg</b>`:"";
+    const ra=rangeOf(r),rng=ra?` · Alue <b>${fmt(ra[0])}–${fmt(ra[1])} kg</b>`:"";
     const tgt=pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}${rng}</div>`:`<div class="tgt">${sc}${rng}</div>`;
     const pv=prevText(P,wk,P.day,i,r);
     const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
