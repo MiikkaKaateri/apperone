@@ -381,7 +381,7 @@ const isTop=r=>/@/.test((r.sets||"")+" "+(/^\s*@/.test(r.note||"")?r.note:""))&&
 const isSet=r=>/x\s*\d/i.test(r.sets||"");
 const okRow=(r,m)=>m=="var"?isSet(r):isTop(r);
 const hasTop=P=>P.weeks.some(w=>w.days.some(d=>d.rows.some(r=>isTop(r)&&LIFTS.some(l=>l[1].test(r.name)))));
-const RNG={"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
+const RNG={"1-12":[1,12],"1-3":[1,3],"4-6":[4,6],"7-8":[7,8]};
 const isMainVar=n=>/competition|larsen|conventional|ssb|sumo/i.test(n);
 const modeOk=(r,m)=>isMainVar(r.name)&&(m=="all"||(m=="comp")==isComp(r.name));
 function topItems(P,m){
@@ -467,7 +467,7 @@ function renderSeg(P){
   const m=S.tmode||"comp",rg=curRng(P);
   const seg=(items,cur,key)=>items.map(([v,t])=>`<button data-k="${key}" data-v="${v}" style="flex:1;padding:10px 4px;border:0;border-radius:8px;font-size:14px;background:${v==cur?"#3d7be0":"#ffffff1f"};color:#fff">${t}</button>`).join("");
   $("segmode").innerHTML=seg([["comp","Kisanostot"],["var","Variaatiot"],["all","Kaikki"]],m,"tmode");
-  $("segrng").innerHTML=seg(Object.keys(RNG).map(k=>[k,k+" toistoa"]),rg,"trng");
+  $("segrng").innerHTML=seg(Object.keys(RNG).map(k=>[k,k=="1-12"?"Kaikki":k+" toistoa"]),rg,"trng");
 }
 function drawChart(){
   const P=cur(),top=hasTop(P),m=S.tmode||"comp",rg=curRng(P),rng=RNG[rg];
