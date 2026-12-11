@@ -487,7 +487,7 @@ function drawChart(){
   if((YMAX-YMIN)%step){g.beginPath();g.moveTo(L,Y(YMAX));g.lineTo(W-R,Y(YMAX));g.stroke();g.fillText(YMAX,L-6,Y(YMAX)+4)}
   g.textAlign="center";P.weeks.forEach((w,i)=>g.fillText(w.week,X(i),H-10));
   $("legend").innerHTML=names.map((n,k)=>`<span><i style="background:${top?defs[k].col:colorFor(n,k)}"></i>${top?fi(n):fi(n.replace(/\s*\(.*$/,""))}</span>`).join("");
-  CH={X,N,series:[]};
+  CH={X,Y,N,series:[]};
   names.forEach((n,k)=>{
     const pts=[],col=top?defs[k].col:colorFor(n,k);
     P.weeks.forEach((wk,wi)=>{
@@ -508,6 +508,23 @@ function drawChart(){
     g.font="11px system-ui";
   });
 }
+const ptTip=document.createElement("div");
+ptTip.style.cssText="position:fixed;z-index:50;pointer-events:none;display:none;padding:5px 9px;border-radius:8px;background:#000d;color:#fff;font-size:13px;white-space:nowrap;transform:translate(-50%,-130%)";
+document.body.appendChild(ptTip);
+function showPtTip(e){
+  if(!CH||!CH.Y){ptTip.style.display="none";return}
+  const rect=$("chart").getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  let best=null,bd=30;
+  CH.series.forEach(s=>s.pts.forEach(p=>{const d=Math.hypot(CH.X(p[0])-x,CH.Y(p[1])-y);if(d<bd){bd=d;best={s,p}}}));
+  if(!best){ptTip.style.display="none";return}
+  const wk=cur().weeks[best.p[0]];
+  ptTip.innerHTML=`<span style="color:${best.s.col}">●</span> Viikko ${wk.week} · <b>${fmt(best.p[2])} kg</b>`;
+  ptTip.style.left=Math.min(innerWidth-70,Math.max(70,rect.left+CH.X(best.p[0])))+"px";ptTip.style.top=(rect.top+CH.Y(best.p[1]))+"px";ptTip.style.display="block";
+}
+$("chart").addEventListener("mousemove",showPtTip);
+$("chart").addEventListener("mouseleave",()=>{ptTip.style.display="none"});
+$("chart").addEventListener("click",showPtTip);
+document.addEventListener("scroll",()=>{ptTip.style.display="none"},{passive:true});
 $("chart").addEventListener("click",e=>{
   if(!CH)return;
   const rect=e.target.getBoundingClientRect(),x=e.clientX-rect.left;
