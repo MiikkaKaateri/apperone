@@ -205,11 +205,12 @@ const num=v=>{const n=parseFloat(String(v).replace(",",".").replace("%",""));ret
 const reps=s=>{const m=/x\s*(\d+)/i.exec(s||"");return m?+m[1]:null};
 const suggRpe=r=>{const m=/@\s*(\d+(?:[.,]\d+)?)/.exec((r.sets||"")+" "+(r.note||""));return m?num(m[1]):null};
 const shortDay=t=>String(t).split(/[–-]/)[0].trim().toLowerCase();
+const baseW=(P,week,d,i,rw)=>{const w=entry(P,week,d,i,rw).weight;if(w>0)return w;const g=rw.ref&&rw.pct!=null?null:rangeOf(rw);return g?m25((g[0]+g[1])/2):0};
 const planned=r=>{const P=cur();
   if(r.ref&&r.pct!=null&&P.orm[r.ref])return Math.round(P.orm[r.ref]*r.pct*(r.vk>0?r.vk:1)/2.5)*2.5;
-  if(r.pk>0&&r.pid&&r._c){const wo=P.weeks.find(x=>x.week==r._c.week-(r.pw||0)),dy=wo&&wo.days[r._c.d],ix=dy?dy.rows.findIndex(x=>x.id==r.pid&&x!==r):-1;if(ix<0)return null;const b=entry(P,wo.week,r._c.d,ix,dy.rows[ix]).weight;return b>0?m25(b*r.pk):null}
-  if(r.pk>0&&r._c&&r.pw){const wo=P.weeks.find(x=>x.week==r._c.week-r.pw),dy=wo&&wo.days[r._c.d],rw=dy&&dy.rows[r.po];if(!rw)return null;const b=entry(P,wo.week,r._c.d,r.po,rw).weight;return b>0?m25(b*r.pk):null}
-  const pi=r._c?r._c.i-(r.po>0?r.po:1):-1;if(r.pk>0&&pi>=0){const b=entry(P,r._c.week,r._c.d,pi,r._c.rows[pi]).weight;return b>0?m25(b*r.pk):null}
+  if(r.pk>0&&r.pid&&r._c){const wo=P.weeks.find(x=>x.week==r._c.week-(r.pw||0)),dy=wo&&wo.days[r._c.d],ix=dy?dy.rows.findIndex(x=>x.id==r.pid&&x!==r):-1;if(ix<0)return null;const b=baseW(P,wo.week,r._c.d,ix,dy.rows[ix]);return b>0?m25(b*r.pk):null}
+  if(r.pk>0&&r._c&&r.pw){const wo=P.weeks.find(x=>x.week==r._c.week-r.pw),dy=wo&&wo.days[r._c.d],rw=dy&&dy.rows[r.po];if(!rw)return null;const b=baseW(P,wo.week,r._c.d,r.po,rw);return b>0?m25(b*r.pk):null}
+  const pi=r._c?r._c.i-(r.po>0?r.po:1):-1;if(r.pk>0&&pi>=0){const b=baseW(P,r._c.week,r._c.d,pi,r._c.rows[pi]);return b>0?m25(b*r.pk):null}
   return r.ref&&r.pct!=null&&P.orm[r.ref]?Math.round(P.orm[r.ref]*r.pct*(r.vk>0?r.vk:1)/2.5)*2.5:(r.fixed!=null?r.fixed:null)};
 const m25=v=>Math.round(v/2.5+1e-9)*2.5;
 function autoRange(r,o){
