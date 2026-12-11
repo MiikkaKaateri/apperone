@@ -224,7 +224,7 @@ function autoRange(r,o){
 function rangeOf(r){
   const P=cur(),o=r.rr&&P.orm[r.rr];
   if(o&&!(r.bk>0&&r.tk>0)&&!(r.be!=null&&r.te!=null)){const a=autoRange(r,o);if(a)return a}
-  if(o&&r.bk>0&&r.tk>0){const f=k=>{let v=m25(o*k);for(let i=0;i<(r.bn||0);i++)v=m25(v*0.965);return v};return [f(r.bk),f(r.tk)]}
+  if(o&&r.bk>0&&r.tk>0){const f=k=>{let v=m25(o*(r.vk>0?r.vk:1)*k);for(let i=0;i<(r.bn||0);i++)v=m25(v*0.965);return v};return [f(r.bk),f(r.tk)]}
   if(r.af>0&&r._c){const wo=P.weeks.find(x=>x.week==r._c.week+r.aw),dy=wo&&wo.days[r._c.d],tr=dy&&(r.aid?dy.rows.find(x=>x.id==r.aid):dy.rows[r.ar]),t=tr&&tr!==r?rangeOf(tr):null;if(t)return [m25(t[0]*r.af),m25(t[1]*r.af)]}
   return r.be!=null&&r.te!=null?[r.be,r.te]:null;
 }
