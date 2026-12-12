@@ -133,6 +133,13 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
       • <b>Kirjaukset</b> (appin CSV) → tuodaan aktiiviseen ohjelmaan<br>
       • <b>Varmuuskopio</b> (JSON) → palauttaa kaiken</div>
     <button class="btn alt" id="b-tpl">Lataa ohjelmapohja (CSV)</button>
+    <button class="btn alt" id="b-drv">Tuo Google Drivestä</button>
+    <div class="meta hide" id="drvhelp" style="margin-top:8px">
+      <b>1.</b> Avaa Google Driven Sheets-tiedosto → Tiedosto → Lataa → <b>CSV (.csv)</b> (puhelimessa Sheets-appissa: ⋮ → Jaa ja vie → Tallenna kopio → CSV). Tiedosto tallentuu laitteelle tai Driveen.<br>
+      <b>2.</b> Paina alla "Valitse tiedosto" ja valitse tiedostovalitsimen valikosta <b>Drive</b>, sitten CSV.
+      <button class="btn" id="b-drvpick" style="margin-top:8px">Valitse tiedosto</button>
+      <a class="btn alt" href="https://drive.google.com/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:6px;text-decoration:none">Avaa Google Drive</a>
+    </div>
   </div>
 
   <h2>Vie</h2>
@@ -835,6 +842,8 @@ function normProgram(p,name){
 }
 function addProgram(p){const np=mkProgram(p);S.programs.push(np);S.active=np.id;save();refresh();return np}
 $("b-imp").onclick=()=>$("f-imp").click();
+$("b-drv").onclick=()=>$("drvhelp").classList.toggle("hide");
+$("b-drvpick").onclick=()=>$("f-imp").click();
 $("f-imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const text=await f.text(),base=f.name.replace(/\.[^.]+$/,"");
