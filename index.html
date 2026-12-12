@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1e2a3b">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Apperone</title>
+<title>PRApp</title>
 <style>
 :root{--bg:#0e1f3a;--card:#17325a;--fg:#f4f7fc;--mut:#9db6d8;--line:#2a4a7c;--chip:#24467a;--inp:#fff;--inpb:#3f6cb0;--hd:#070d18;--acc:#ff1f3d;--ok:#22c76a;--okbg:#10394a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -68,7 +68,7 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
 </head>
 <body>
 <div id="top">
-<header><h1 id="title">Apperone</h1><small id="sub"></small></header>
+<header><h1 id="title">PRApp</h1><small id="sub"></small></header>
 <div id="chipbar">
   <div class="chips" id="weeks"></div>
   <div class="chips" id="days"></div>
@@ -293,7 +293,7 @@ function jumpToday(P){
 }
 function renderChips(){
   const P=cur();
-  if(!P){$("weeks").innerHTML="";$("days").innerHTML="";$("title").textContent="Apperone";$("sub").textContent="Ei ohjelmaa";$("datewarn").classList.add("hide");return}
+  if(!P){$("weeks").innerHTML="";$("days").innerHTML="";$("title").textContent="PRApp";$("sub").textContent="Ei ohjelmaa";$("datewarn").classList.add("hide");return}
   const wk=wkOf();
   const wi=P.weeks.indexOf(wk),rg=w=>{const a=sessDate(P,w.week,0),b=sessDate(P,w.week,w.days.length-1);return a?` · ${a.getDate()}.${a.getMonth()+1}.–${b.getDate()}.${b.getMonth()+1}.`:""};
   const nb=(d,t,dis)=>`<button data-nav="${d}" ${dis?"disabled":""} style="flex:0 0 40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--fg);font-size:26px;opacity:${dis?.3:.9}">${t}</button>`;
@@ -882,7 +882,7 @@ $("f-imp").onchange=async e=>{
 function file(name,text,type){return new File([text],name,{type})}
 function download(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const stamp=()=>new Date().toISOString().slice(0,10);
-$("b-csv").onclick=()=>download(file("vena-kirjaukset-"+stamp()+".csv",toCSV(logRows()),"text/csv"));
+$("b-csv").onclick=()=>download(file("prapp-kirjaukset-"+stamp()+".csv",toCSV(logRows()),"text/csv"));
 $("b-prog").onclick=()=>download(file("ohjelma-"+cur().name.replace(/[^\w-]+/g,"_")+".csv",toCSV(programRows(cur())),"text/csv"));
 $("b-tpl").onclick=()=>download(file("ohjelmapohja.csv",toCSV([
   ["Viikko","Päivä","Liike","Sarjat","%","1RM-viite","Paino","Muistiinpanot"],
@@ -890,10 +890,10 @@ $("b-tpl").onclick=()=>download(file("ohjelmapohja.csv",toCSV([
   [1,"Day 1 – Alavartalo","Leg Press","3 x 10","","","120","Apuliike"],
   [1,"Day 2 – Penkki","Bench Press (Barbell)","4 x 4","77,5","bench","","Pääliike"],
   [2,"Day 1 – Alavartalo","Squat (Barbell)","3 x 5","77,5","squat","","Pääliike"]]),"text/csv"));
-$("b-json").onclick=()=>download(file("vena-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json"));
+$("b-json").onclick=()=>download(file("prapp-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json"));
 $("b-share").onclick=async()=>{
-  const f=file("vena-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json");
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Apperone varmuuskopio"})}catch(e){}}
+  const f=file("prapp-varmuuskopio-"+stamp()+".json",JSON.stringify(S),"application/json");
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"PRApp varmuuskopio"})}catch(e){}}
   else{download(f);alert("Jakoa ei tueta tällä selaimella. Tiedosto ladattiin – siirrä se Driveen.")}
 };
 $("b-reset").onclick=()=>{if(cur()&&confirm("Poistetaanko tämän ohjelman kaikki kirjaukset? Tätä ei voi perua.")){cur().logs={};save();renderList()}};

@@ -1,6 +1,6 @@
 {
-  "name": "Apperone",
-  "short_name": "Apperone",
+  "name": "PRApp",
+  "short_name": "PRApp",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
