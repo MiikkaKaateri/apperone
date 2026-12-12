@@ -136,9 +136,9 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
     <button class="btn alt" id="b-drv">Tuo Google Drivestä</button>
     <div class="meta hide" id="drvhelp" style="margin-top:8px">
       <b>1.</b> Avaa Google Driven Sheets-tiedosto → Tiedosto → Lataa → <b>CSV (.csv)</b> (puhelimessa Sheets-appissa: ⋮ → Jaa ja vie → Tallenna kopio → CSV). Tiedosto tallentuu laitteelle tai Driveen.<br>
-      <b>2.</b> Paina alla "Valitse tiedosto" ja valitse tiedostovalitsimen valikosta <b>Drive</b>, sitten CSV.
+      <b>2.</b> Paina alla "Valitse tiedosto" ja valitse valitsimen valikosta <b>Drive</b> (käyttää puhelimen Drive-appia ja sen kirjautumista), sitten CSV.
       <button class="btn" id="b-drvpick" style="margin-top:8px">Valitse tiedosto</button>
-      <a class="btn alt" href="https://drive.google.com/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:6px;text-decoration:none">Avaa Google Drive</a>
+      <a class="btn alt" id="b-drvopen" href="https://drive.google.com/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:6px;text-decoration:none">Avaa Google Drive-appi</a>
     </div>
   </div>
 
@@ -844,6 +844,13 @@ function addProgram(p){const np=mkProgram(p);S.programs.push(np);S.active=np.id;
 $("b-imp").onclick=()=>$("f-imp").click();
 $("b-drv").onclick=()=>$("drvhelp").classList.toggle("hide");
 $("b-drvpick").onclick=()=>$("f-imp").click();
+$("b-drvopen").onclick=e=>{
+  e.preventDefault();
+  const ua=navigator.userAgent,web="https://drive.google.com/";
+  if(/Android/i.test(ua))location.href="intent://drive.google.com/#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url="+encodeURIComponent(web)+";end";
+  else if(/iPhone|iPad|iPod/i.test(ua)){const t=setTimeout(()=>{location.href=web},900);addEventListener("pagehide",()=>clearTimeout(t),{once:true});location.href="googledrive://"}
+  else window.open(web,"_blank","noopener");
+};
 $("f-imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const text=await f.text(),base=f.name.replace(/\.[^.]+$/,"");
