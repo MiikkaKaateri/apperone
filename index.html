@@ -343,8 +343,8 @@ function renderList(){
     const ra=rangeOf(r),rt=ra?`Alue <b>${ra[0]==ra[1]?fmt(ra[0]):fmt(ra[0])+"–"+fmt(ra[1])} kg</b>`:"",rng=ra&&pl!=null?` · ${rt}`:"";
     const tgt=ra?`<div class="tgt">${rt} · ${sc}</div>`:pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r),nk=wk.week+"-"+P.day+"-"+i;
-    const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
-      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button><button class="chk xb${noteOn(nk)?" on":""}" data-nt="${nk}" aria-label="Muistiinpano">📓${noteHas(nk)?"<sup>•</sup>":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`+noteBox(nk,"Liikkeen muistiinpano");
+    const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note?"ℹ️ Ohje: "+r.note:""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
+      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button><button class="chk xb${noteOn(nk)?" on":""}" data-nt="${nk}" aria-label="Muistiinpano">📓${noteHas(nk)?"<sup>•</sup>":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`+noteBox(nk,"Oma muistiinpano (liike)");
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
@@ -373,7 +373,7 @@ function renderList(){
     </div>
     <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   const wkK="w"+wk.week,dyK=wk.week+"-"+P.day;
-  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(wkK)?" on":""}" data-nt="${wkK}">📓 Viikko ${wk.week}${noteHas(wkK)?" •":""}</button><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}">📓 Päivä ${P.day+1}${noteHas(dyK)?" •":""}</button></div>`+noteBox(wkK,"Viikon muistiinpanot")+noteBox(dyK,"Päivän muistiinpanot")+$("list").innerHTML;
+  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(wkK)?" on":""}" data-nt="${wkK}">📓 Viikko ${wk.week}${noteHas(wkK)?" •":""}</button><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}">📓 Päivä ${P.day+1}${noteHas(dyK)?" •":""}</button></div>`+noteBox(wkK,"Oma muistiinpano (viikko)")+noteBox(dyK,"Oma muistiinpano (päivä)")+$("list").innerHTML;
   updProgress();
 }
 const noteOpen=new Set();
