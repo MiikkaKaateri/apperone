@@ -373,7 +373,7 @@ function renderList(){
     </div>
     <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   const wkK="w"+wk.week,dyK=wk.week+"-"+P.day;
-  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(wkK)?" on":""}" data-nt="${wkK}">📓 Viikko ${wk.week}${noteHas(wkK)?" •":""}</button><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}">📓 Päivä ${P.day+1}${noteHas(dyK)?" •":""}</button></div>`+noteBox(wkK,"Oma muistiinpano (viikko)","w"+(wk.week-1))+noteBox(dyK,"Oma muistiinpano (päivä)",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
+  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}">📓 Päivä ${P.day+1}${noteHas(dyK)?" •":""}</button></div>`+noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
   updProgress();
 }
 const noteOpen=new Set();
