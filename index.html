@@ -69,7 +69,7 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
 </head>
 <body>
 <div id="top">
-<header><h1 id="title">PRApp</h1><small id="sub"></small></header>
+<header style="position:relative"><h1 id="title">PRApp</h1><small id="sub"></small><button id="notebtn" class="hide" aria-label="Muistiinpanot" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:24px;padding:4px 8px"></button></header>
 <div id="chipbar">
   <div class="chips" id="weeks"></div>
   <div class="chips" id="days"></div>
@@ -373,7 +373,7 @@ function renderList(){
     </div>
     <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   const wkK="w"+wk.week,dyK=wk.week+"-"+P.day;
-  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}" aria-label="Muistiinpanot" style="background:none;border:0;box-shadow:none;padding:4px 6px;font-size:22px">📓${noteHas(dyK)?" •":""}</button></div>`+noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
+  const nb=$("notebtn");nb.dataset.nt=dyK;nb.textContent="📓"+(noteHas(dyK)?" •":"");$("list").innerHTML=noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
   updProgress();
 }
 const noteOpen=new Set();
@@ -390,7 +390,7 @@ $("list").addEventListener("input",e=>{
   if(e.target.value.trim())P.notes[k]=e.target.value;else delete P.notes[k];
   save();
 });
-$("list").addEventListener("click",e=>{
+document.addEventListener("click",e=>{
   const b=e.target.closest("[data-nt]");if(!b)return;
   const k=b.dataset.nt;noteOpen.has(k)?noteOpen.delete(k):noteOpen.add(k);
   const y=window.scrollY;renderList();window.scrollTo(0,y);
@@ -584,7 +584,7 @@ function renderSettings(){
 function view(v){
   ["prog","chart","set"].forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
-  $("chipbar").classList.toggle("hide",v!="prog");
+  $("chipbar").classList.toggle("hide",v!="prog");$("notebtn").classList.toggle("hide",v!="prog"||!cur());
   if(v=="chart"&&!cur()){$("title").textContent="Kehitys";$("sub").textContent="Ei ohjelmaa"}
   else if(v=="chart"){$("title").textContent="Kehitys";$("sub").textContent=cur().name;drawChart()}
   else if(v=="set"){$("title").textContent="Asetukset";$("sub").textContent="";renderSettings()}
