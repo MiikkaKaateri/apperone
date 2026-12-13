@@ -584,11 +584,12 @@ function renderSettings(){
 function view(v){
   ["prog","chart","set"].forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+  if(v!="prog")noteOpen.clear();
   $("chipbar").classList.toggle("hide",v!="prog");$("notebtn").classList.toggle("hide",v!="prog"||!cur());
   if(v=="chart"&&!cur()){$("title").textContent="Kehitys";$("sub").textContent="Ei ohjelmaa"}
   else if(v=="chart"){$("title").textContent="Kehitys";$("sub").textContent=cur().name;drawChart()}
   else if(v=="set"){$("title").textContent="Asetukset";$("sub").textContent="";renderSettings()}
-  else renderChips();
+  else{renderChips();renderList()}
   scrollTo(0,0);
 }
 function refresh(){renderChips();renderList();renderSettings()}
