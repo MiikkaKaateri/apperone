@@ -373,7 +373,7 @@ function renderList(){
     </div>
     <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   const wkK="w"+wk.week,dyK=wk.week+"-"+P.day;
-  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}" aria-label="Muistiinpanot" style="padding:4px 10px;font-size:18px">📓${noteHas(dyK)?" •":""}</button></div>`+noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
+  $("list").innerHTML=`<div class="notebar"><button class="sm${noteOn(dyK)?" on":""}" data-nt="${dyK}" aria-label="Muistiinpanot" style="background:none;border:0;box-shadow:none;padding:4px 6px;font-size:22px">📓${noteHas(dyK)?" •":""}</button></div>`+noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
   updProgress();
 }
 const noteOpen=new Set();
