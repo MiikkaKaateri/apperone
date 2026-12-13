@@ -105,6 +105,10 @@ h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;le
     <div class="meta" style="margin-top:6px">Painot pyöristetään 2,5 kg:aan.</div>
   </div>
   <div class="card">
+    <button class="btn alt" id="b-upd">Päivitä sovellus (ei poista tietoja)</button>
+    <div class="meta" style="margin-top:6px">Tyhjentää vain sovelluksen tiedostovälimuistin ja lataa uusimman version. Ohjelmat ja kirjaukset säilyvät.</div>
+  </div>
+  <div class="card">
     <div class="sw"><span>Piilota %-luvut</span><input type="checkbox" id="hidepct"></div>
     <div class="row">
       <label>Graafin alaraja (kg)<input id="ymin" type="number" inputmode="decimal"></label>
@@ -903,6 +907,13 @@ $("b-reset").onclick=()=>{if(cur()&&confirm("Poistetaanko tämän ohjelman kaikk
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("v-prog").classList.contains("hide"))renderChips()});
 addEventListener("resize",()=>{if(!$("v-chart").classList.contains("hide"))drawChart()});
 if(cur())jumpToday(cur());refresh();if(!cur())view("set");
+$("b-upd").onclick=async()=>{
+  try{
+    if(navigator.serviceWorker){(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister())}
+    if(window.caches){(await caches.keys()).forEach(k=>caches.delete(k))}
+  }catch(_){}
+  location.reload();
+};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
