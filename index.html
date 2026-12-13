@@ -343,8 +343,8 @@ function renderList(){
     const ra=rangeOf(r),rt=ra?`Alue <b>${ra[0]==ra[1]?fmt(ra[0]):fmt(ra[0])+"–"+fmt(ra[1])} kg</b>`:"",rng=ra&&pl!=null?` · ${rt}`:"";
     const tgt=ra?`<div class="tgt">${rt} · ${sc}</div>`:pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r),nk=wk.week+"-"+P.day+"-"+i;
-    const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}<button class="ntb${noteOn(nk)?" on":""}" data-nt="${nk}" aria-label="Muistiinpano">📓${noteHas(nk)?" •":""}</button></div>
-      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`+noteBox(nk,"Oma muistiinpano (liike)",(wk.week-1)+"-"+P.day+"-"+i);
+    const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
+      <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`;
     const clr=(l.d||l.w!=null||l.r!=null||l.s)?`<button class="sm" data-a="clear" data-i="${i}">🗑 Tyhjennä kirjaus</button>`:"";
     const useBtn="";
     const cls=`card ${r.ref?"main":""} ${l.d?"done":""}`;
