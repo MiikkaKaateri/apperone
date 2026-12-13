@@ -64,7 +64,7 @@ canvas{width:100%;height:340px;background:var(--card);border-radius:14px}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
 .sw input{width:auto;transform:scale(1.5)}
 h2{font-size:14px;margin:18px 4px 0;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-.notebar{display:flex;gap:8px;margin:0 0 10px}.notebar .sm.on,.chk.xb.on{outline:0}.ntb{background:none;border:0;padding:2px 0;margin-top:2px;font-size:14px;color:var(--mut);opacity:.8}.ntb.on{opacity:1}
+.notebar{display:flex;gap:8px;margin:0 0 10px}.notebar .sm.on,.chk.xb.on{outline:0}.ndot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:1.5px solid #0e1f3a}.ntb{background:none;border:0;padding:2px 0;margin-top:2px;font-size:14px;color:var(--mut);opacity:.8}.ntb.on{opacity:1}
 </style>
 </head>
 <body>
@@ -373,10 +373,10 @@ function renderList(){
     </div>
     <div class="acts">${useBtn}${clr}</div></div>`;}).join("");
   const wkK="w"+wk.week,dyK=wk.week+"-"+P.day;
-  const nb=$("notebtn");nb.dataset.nt=dyK;nb.textContent="📓"+(noteHas(dyK)?" •":"");$("list").innerHTML=noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
+  const nb=$("notebtn");nb.dataset.nt=dyK;nb.innerHTML=NOTE_SVG+(noteHas(dyK)?'<i class="ndot"></i>':"");nb.classList.toggle("hide",$("v-prog").classList.contains("hide"));nb.style.opacity=noteOn(dyK)?1:.8;$("list").innerHTML=noteBox(dyK,"Muistiinpanot",(wk.week-1)+"-"+P.day)+$("list").innerHTML;
   updProgress();
 }
-const noteOpen=new Set();
+const noteOpen=new Set();const NOTE_SVG='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 function noteHas(k){const P=cur();return !!(P&&P.notes&&P.notes[k])}
 function noteOn(k){return noteOpen.has(k)}
 function noteBox(k,label,pk){
