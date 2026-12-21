@@ -343,7 +343,7 @@ function renderList(){
     const pl=planned(r),sc=String(r.sets||"").replace(/\s*x\s*/i," × ");
     const pct=(!S.hidePct&&r.pct!=null)?` · ${Math.round(r.pct*1000)/10} %`:"";
     const ra=rangeOf(r),rt=ra?`Alue <b>${ra[0]==ra[1]?fmt(ra[0]):fmt(ra[0])+"–"+fmt(ra[1])} kg</b>`:"",rng=ra&&pl!=null?` · ${rt}`:"";
-    const tgt=ra?`<div class="tgt">${rt} · ${sc}</div>`:pl!=null?`<div class="tgt">Tavoite <b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
+    const tgt=ra?`<div class="tgt">${rt} · ${sc}</div>`:pl!=null?`<div class="tgt"><b>${fmt(pl)} kg</b> · ${sc}</div>`:`<div class="tgt">${sc}</div>`;
     const pv=prevText(P,wk,P.day,i,r),nk=wk.week+"-"+P.day+"-"+i;
     const head=`<div class="top"><div><h3>${fi(r.name)}</h3>${tgt}<div class="meta">${pct.replace(/^ · /,"")}${pct&&r.note?" · ":""}${r.note||""}</div>${pv?`<div class="prev">${pv}</div>`:""}</div>
       <div class="chkcol"><button class="chk" data-a="done" data-i="${i}" aria-label="Tehty">${l.d?"✓":""}</button>${l.s&&!l.c&&!l.p?`<button class="chk xb on" data-a="close" data-i="${i}" aria-label="Sulje sarjat">👁</button>`:`<button class="chk xb" data-a="${l.s?(l.p?"all":"open"):"on"}" data-i="${i}" aria-label="Näytä sarjat">👁</button>`}</div></div>`;
@@ -620,7 +620,7 @@ function refreshPlanned(){
   day.rows.forEach((r,i)=>{
     const c=cards[i];if(!c)return;
     const pl=planned(r),b=c.querySelector(".tgt b");
-    if(b&&pl!=null&&b.textContent!=fmt(pl)+" kg"&&/^Tavoite/.test(b.parentNode.textContent))b.textContent=fmt(pl)+" kg";
+    if(b&&pl!=null&&b.textContent!=fmt(pl)+" kg"&&b.parentNode.classList.contains("tgt"))b.textContent=fmt(pl)+" kg";
     c.querySelectorAll("input[data-k=w],input[data-k=sw]").forEach(inp=>{inp.placeholder=fmt(pl)});
     const l=P.logs[lk(wk.week,P.day,i)]||{};
     if(l.s)l.s.forEach((s,j)=>{if(s.aw){const inp=c.querySelector(`input[data-k=sw][data-j="${j}"]`);if(inp&&document.activeElement!==inp)inp.value=fmt(s.w)}});
